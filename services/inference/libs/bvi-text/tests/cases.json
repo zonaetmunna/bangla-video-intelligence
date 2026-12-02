@@ -1,0 +1,193 @@
+[
+  {
+    "id": "nfc-1",
+    "rule": "nfc",
+    "input": "কো",
+    "display": "কো",
+    "strict": "কো",
+    "note": "precomposed o-kar after NFC"
+  },
+  {
+    "id": "nfc-2",
+    "rule": "nfc",
+    "input": "কে‍া",
+    "display": "কে‍া",
+    "strict": "কো",
+    "note": "ZWJ inside a vowel sign: strict removes it and recomposes"
+  },
+  {
+    "id": "nukta-yya",
+    "rule": "nukta",
+    "input": "য়",
+    "display": "য়",
+    "strict": "য়",
+    "note": "precomposed YYA becomes YA + nukta (the NFC form)"
+  },
+  {
+    "id": "nukta-rra",
+    "rule": "nukta",
+    "input": "ড়",
+    "display": "ড়",
+    "strict": "ড়",
+    "note": "precomposed RRA becomes DDA + nukta"
+  },
+  {
+    "id": "nukta-rha",
+    "rule": "nukta",
+    "input": "ঢ়",
+    "display": "ঢ়",
+    "strict": "ঢ়",
+    "note": "precomposed RHA becomes DDHA + nukta"
+  },
+  {
+    "id": "nukta-word",
+    "rule": "nukta",
+    "input": "বায়ু",
+    "display": "বায়ু",
+    "strict": "বায়ু",
+    "note": "বায়ু with precomposed YYA"
+  },
+  {
+    "id": "khanda-ta-1",
+    "rule": "khanda_ta",
+    "input": "উত্‍সব",
+    "display": "উৎসব",
+    "strict": "উৎসব",
+    "note": "ta + virama + ZWJ becomes khanda ta"
+  },
+  {
+    "id": "khanda-ta-2",
+    "rule": "khanda_ta",
+    "input": "উৎসব",
+    "display": "উৎসব",
+    "strict": "উৎসব",
+    "note": "khanda ta stays"
+  },
+  {
+    "id": "zw-1",
+    "rule": "zw",
+    "input": "ক‌ক",
+    "display": "ক‌ক",
+    "strict": "কক",
+    "note": "ZWNJ: kept in display, removed in strict"
+  },
+  {
+    "id": "zw-2",
+    "rule": "zw",
+    "input": "a​b﻿",
+    "display": "ab",
+    "strict": "ab",
+    "note": "zero-width space and BOM are always removed"
+  },
+  {
+    "id": "zw-3",
+    "rule": "zw",
+    "input": "শব্­দ",
+    "display": "শব্দ",
+    "strict": "শব্দ",
+    "note": "soft hyphen is always removed"
+  },
+  {
+    "id": "punct-1",
+    "rule": "punct",
+    "input": "আজ আমরা পড়ব। ঠিক আছে?",
+    "display": "আজ আমরা পড়ব। ঠিক আছে?",
+    "strict": "আজ আমরা পড়ব ঠিক আছে",
+    "note": "dari and question mark"
+  },
+  {
+    "id": "punct-2",
+    "rule": "punct",
+    "input": "“হ্যালো”, বলল সে।",
+    "display": "“হ্যালো”, বলল সে।",
+    "strict": "হ্যালো বলল সে",
+    "note": "curly quotes and comma"
+  },
+  {
+    "id": "punct-3",
+    "rule": "punct",
+    "input": "don't stop",
+    "display": "don't stop",
+    "strict": "dont stop",
+    "note": "apostrophe is deleted, not replaced by a space"
+  },
+  {
+    "id": "punct-4",
+    "rule": "punct",
+    "input": "১০টা | ভালো",
+    "display": "১০টা | ভালো",
+    "strict": "১০টা ভালো",
+    "note": "a pipe typed as a dari"
+  },
+  {
+    "id": "punct-5",
+    "rule": "punct",
+    "input": "ABC-def",
+    "display": "ABC-def",
+    "strict": "abc def",
+    "note": "a hyphen becomes a space"
+  },
+  {
+    "id": "digits-1",
+    "rule": "digits",
+    "input": "Python 3 শিখি",
+    "display": "Python 3 শিখি",
+    "strict": "python ৩ শিখি",
+    "note": "ASCII digit becomes Bangla in strict"
+  },
+  {
+    "id": "digits-2",
+    "rule": "digits",
+    "input": "আমার বয়স ২৫ বছর",
+    "display": "আমার বয়স ২৫ বছর",
+    "strict": "আমার বয়স ২৫ বছর",
+    "note": "Bangla digits stay"
+  },
+  {
+    "id": "digits-3",
+    "rule": "digits",
+    "input": "2024 সালে ১০ জন",
+    "display": "2024 সালে ১০ জন",
+    "strict": "২০২৪ সালে ১০ জন",
+    "note": "mixed digits"
+  },
+  {
+    "id": "space-1",
+    "rule": "space",
+    "input": "  আমি  ভাত\tখাই \n ",
+    "display": "আমি ভাত খাই",
+    "strict": "আমি ভাত খাই",
+    "note": "whitespace runs collapse and trim"
+  },
+  {
+    "id": "space-2",
+    "rule": "space",
+    "input": "আমি ভাত",
+    "display": "আমি ভাত",
+    "strict": "আমি ভাত",
+    "note": "no-break space is whitespace"
+  },
+  {
+    "id": "latin-1",
+    "rule": "latin_case",
+    "input": "আজকের ক্লাসে আমরা Loop নিয়ে কথা বলব।",
+    "display": "আজকের ক্লাসে আমরা Loop নিয়ে কথা বলব।",
+    "strict": "আজকের ক্লাসে আমরা loop নিয়ে কথা বলব",
+    "note": "Latin is lower-cased in strict only"
+  },
+  {
+    "id": "latin-2",
+    "rule": "latin_case",
+    "input": "FOR Loop",
+    "display": "FOR Loop",
+    "strict": "for loop",
+    "note": "English only"
+  },
+  {
+    "id": "empty",
+    "rule": "space",
+    "input": "",
+    "display": "",
+    "strict": ""
+  }
+]

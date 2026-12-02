@@ -6,8 +6,8 @@ license = "Apache-2.0"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
+testpaths = ["tests", "libs/bvi-text/tests"]
+pythonpath = [".", "libs/bvi-text/src"]
 markers = [
   "ffmpeg: needs the ffmpeg binary (skipped when missing)",
   "slow: downloads or runs a real model (not run in CI)",
@@ -20,3 +20,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "bvi_text"]
