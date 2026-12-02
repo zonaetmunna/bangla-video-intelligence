@@ -1,1 +1,521 @@
-[]
+[
+  {
+    "id": "nukta-01",
+    "rule": "nukta",
+    "input": "য়ান",
+    "display": "য়ান",
+    "strict": "য়ান",
+    "note": "precomposed য় -> NFC form"
+  },
+  {
+    "id": "nukta-02",
+    "rule": "nukta",
+    "input": "য়ান",
+    "display": "য়ান",
+    "strict": "য়ান",
+    "note": "already NFC"
+  },
+  {
+    "id": "nukta-03",
+    "rule": "nukta",
+    "input": "পড়া",
+    "display": "পড়া",
+    "strict": "পড়া",
+    "note": "পড়া precomposed ড়"
+  },
+  {
+    "id": "nukta-04",
+    "rule": "nukta",
+    "input": "আষাঢ়",
+    "display": "আষাঢ়",
+    "strict": "আষাঢ়",
+    "note": "আষাঢ় precomposed ঢ়"
+  },
+  {
+    "id": "nukta-05",
+    "rule": "nukta",
+    "input": "বড়",
+    "display": "বড়",
+    "strict": "বড়",
+    "note": "বড় decomposed stays"
+  },
+  {
+    "id": "nfc-01",
+    "rule": "nfc",
+    "input": "কোথায়",
+    "display": "কোথায়",
+    "strict": "কোথায়",
+    "note": "e-kar + aa-kar -> o-kar (কোথায়)"
+  },
+  {
+    "id": "nfc-02",
+    "rule": "nfc",
+    "input": "বৌ",
+    "display": "বৌ",
+    "strict": "বৌ",
+    "note": "e-kar + au length mark -> au-kar"
+  },
+  {
+    "id": "khanda-01",
+    "rule": "khanda_ta",
+    "input": "হঠাত্‍",
+    "display": "হঠাৎ",
+    "strict": "হঠাৎ",
+    "note": "ত + hasanta + ZWJ -> ৎ"
+  },
+  {
+    "id": "khanda-02",
+    "rule": "khanda_ta",
+    "input": "হঠাৎ",
+    "display": "হঠাৎ",
+    "strict": "হঠাৎ",
+    "note": "already ৎ"
+  },
+  {
+    "id": "khanda-03",
+    "rule": "khanda_ta",
+    "input": "বিদ্যুত্‍ আলো",
+    "display": "বিদ্যুৎ আলো",
+    "strict": "বিদ্যুৎ আলো",
+    "note": "বিদ্যুৎ in a phrase"
+  },
+  {
+    "id": "zw-01",
+    "rule": "zw",
+    "input": "র‍্যাব",
+    "display": "র‍্যাব",
+    "strict": "র্যাব",
+    "note": "ZWJ kept in display, removed in strict (র‍্যাব)"
+  },
+  {
+    "id": "zw-02",
+    "rule": "zw",
+    "input": "ক্‌ষ",
+    "display": "ক্‌ষ",
+    "strict": "ক্ষ",
+    "note": "ZWNJ kept in display, removed in strict"
+  },
+  {
+    "id": "zw-03",
+    "rule": "zw",
+    "input": "আমি​তুমি",
+    "display": "আমিতুমি",
+    "strict": "আমিতুমি",
+    "note": "zero width space removed in both"
+  },
+  {
+    "id": "zw-04",
+    "rule": "zw",
+    "input": "﻿আমি",
+    "display": "আমি",
+    "strict": "আমি",
+    "note": "BOM removed in both"
+  },
+  {
+    "id": "punct-01",
+    "rule": "punct",
+    "input": "আমি ভাত খাই।",
+    "display": "আমি ভাত খাই।",
+    "strict": "আমি ভাত খাই",
+    "note": "dari removed in strict"
+  },
+  {
+    "id": "punct-02",
+    "rule": "punct",
+    "input": "কেমন আছেন?",
+    "display": "কেমন আছেন?",
+    "strict": "কেমন আছেন",
+    "note": "question mark"
+  },
+  {
+    "id": "punct-03",
+    "rule": "punct",
+    "input": "এক,দুই,তিন",
+    "display": "এক,দুই,তিন",
+    "strict": "এক দুই তিন",
+    "note": "comma between words becomes a space"
+  },
+  {
+    "id": "punct-04",
+    "rule": "punct",
+    "input": "“স্বাগত” বললেন।",
+    "display": "“স্বাগত” বললেন।",
+    "strict": "স্বাগত বললেন",
+    "note": "curly quotes"
+  },
+  {
+    "id": "punct-05",
+    "rule": "punct",
+    "input": "Don't stop",
+    "display": "Don't stop",
+    "strict": "dont stop",
+    "note": "apostrophe removed without a space"
+  },
+  {
+    "id": "punct-06",
+    "rule": "punct",
+    "input": "এটা কী? বলো!",
+    "display": "এটা কী? বলো!",
+    "strict": "এটা কী বলো",
+    "note": "? and !"
+  },
+  {
+    "id": "punct-07",
+    "rule": "punct",
+    "input": "সে বলল—না।",
+    "display": "সে বলল—না।",
+    "strict": "সে বলল না",
+    "note": "em dash is punctuation"
+  },
+  {
+    "id": "punct-08",
+    "rule": "punct",
+    "input": "১০০% নিশ্চিত",
+    "display": "১০০% নিশ্চিত",
+    "strict": "১০০ নিশ্চিত",
+    "note": "% is Unicode punctuation (Po), so strict removes it. References write it as spoken"
+  },
+  {
+    "id": "punct-09",
+    "rule": "punct",
+    "input": "a + b = c",
+    "display": "a + b = c",
+    "strict": "a + b = c",
+    "note": "math symbols kept"
+  },
+  {
+    "id": "punct-10",
+    "rule": "punct",
+    "input": "১০০ ৳",
+    "display": "১০০ ৳",
+    "strict": "১০০ ৳",
+    "note": "taka sign kept"
+  },
+  {
+    "id": "punct-11",
+    "rule": "punct",
+    "input": "(উদাহরণ)",
+    "display": "(উদাহরণ)",
+    "strict": "উদাহরণ",
+    "note": "brackets"
+  },
+  {
+    "id": "punct-12",
+    "rule": "punct",
+    "input": "॥ শেষ ॥",
+    "display": "॥ শেষ ॥",
+    "strict": "শেষ",
+    "note": "double dari"
+  },
+  {
+    "id": "digits-01",
+    "rule": "digits",
+    "input": "2024 সাল",
+    "display": "2024 সাল",
+    "strict": "২০২৪ সাল",
+    "note": "ASCII digits -> Bangla digits"
+  },
+  {
+    "id": "digits-02",
+    "rule": "digits",
+    "input": "২০২৪ সাল",
+    "display": "২০২৪ সাল",
+    "strict": "২০২৪ সাল",
+    "note": "Bangla digits stay"
+  },
+  {
+    "id": "digits-03",
+    "rule": "digits",
+    "input": "3.14",
+    "display": "3.14",
+    "strict": "৩ ১৪",
+    "note": "decimal point is punctuation (known limit)"
+  },
+  {
+    "id": "digits-04",
+    "rule": "digits",
+    "input": "0123456789",
+    "display": "0123456789",
+    "strict": "০১২৩৪৫৬৭৮৯",
+    "note": "all ten digits"
+  },
+  {
+    "id": "space-01",
+    "rule": "space",
+    "input": "  আমি   তুমি  ",
+    "display": "আমি তুমি",
+    "strict": "আমি তুমি",
+    "note": "collapse and trim"
+  },
+  {
+    "id": "space-02",
+    "rule": "space",
+    "input": "আমি\t\nতুমি",
+    "display": "আমি তুমি",
+    "strict": "আমি তুমি",
+    "note": "tabs and newlines"
+  },
+  {
+    "id": "space-03",
+    "rule": "space",
+    "input": "আমি তুমি",
+    "display": "আমি তুমি",
+    "strict": "আমি তুমি",
+    "note": "no-break space"
+  },
+  {
+    "id": "space-04",
+    "rule": "space",
+    "input": "",
+    "display": "",
+    "strict": "",
+    "note": "empty input"
+  },
+  {
+    "id": "space-05",
+    "rule": "space",
+    "input": "।",
+    "display": "।",
+    "strict": "",
+    "note": "only punctuation becomes empty in strict"
+  },
+  {
+    "id": "latin-01",
+    "rule": "latin_case",
+    "input": "Function কল করো",
+    "display": "Function কল করো",
+    "strict": "function কল করো",
+    "note": "lowercase Latin in strict"
+  },
+  {
+    "id": "latin-02",
+    "rule": "latin_case",
+    "input": "API-টা",
+    "display": "API-টা",
+    "strict": "api টা",
+    "note": "hyphen splits English word and Bangla suffix"
+  },
+  {
+    "id": "latin-03",
+    "rule": "latin_case",
+    "input": "React এবং Node.js",
+    "display": "React এবং Node.js",
+    "strict": "react এবং node js",
+    "note": "dot inside a name splits it"
+  },
+  {
+    "id": "latin-04",
+    "rule": "latin_case",
+    "input": "for loop চালাও",
+    "display": "for loop চালাও",
+    "strict": "for loop চালাও",
+    "note": "already lowercase"
+  },
+  {
+    "id": "mixed-01",
+    "rule": "nukta",
+    "input": "আমার বয়স 25, তাই না?",
+    "display": "আমার বয়স 25, তাই না?",
+    "strict": "আমার বয়স ২৫ তাই না",
+    "note": "several rules together"
+  },
+  {
+    "id": "mixed-02",
+    "rule": "punct",
+    "input": "স্লাইডঃ ১",
+    "display": "স্লাইডঃ ১",
+    "strict": "স্লাইডঃ ১",
+    "note": "visarga is a letter sign, not punctuation"
+  },
+  {
+    "id": "nfc-1",
+    "rule": "nfc",
+    "input": "কো",
+    "display": "কো",
+    "strict": "কো",
+    "note": "precomposed o-kar after NFC"
+  },
+  {
+    "id": "nfc-2",
+    "rule": "nfc",
+    "input": "কে‍া",
+    "display": "কে‍া",
+    "strict": "কো",
+    "note": "ZWJ inside a vowel sign: strict removes it and recomposes"
+  },
+  {
+    "id": "nukta-yya",
+    "rule": "nukta",
+    "input": "য়",
+    "display": "য়",
+    "strict": "য়",
+    "note": "precomposed YYA becomes YA + nukta (the NFC form)"
+  },
+  {
+    "id": "nukta-rra",
+    "rule": "nukta",
+    "input": "ড়",
+    "display": "ড়",
+    "strict": "ড়",
+    "note": "precomposed RRA becomes DDA + nukta"
+  },
+  {
+    "id": "nukta-rha",
+    "rule": "nukta",
+    "input": "ঢ়",
+    "display": "ঢ়",
+    "strict": "ঢ়",
+    "note": "precomposed RHA becomes DDHA + nukta"
+  },
+  {
+    "id": "nukta-word",
+    "rule": "nukta",
+    "input": "বায়ু",
+    "display": "বায়ু",
+    "strict": "বায়ু",
+    "note": "বায়ু with precomposed YYA"
+  },
+  {
+    "id": "khanda-ta-1",
+    "rule": "khanda_ta",
+    "input": "উত্‍সব",
+    "display": "উৎসব",
+    "strict": "উৎসব",
+    "note": "ta + virama + ZWJ becomes khanda ta"
+  },
+  {
+    "id": "khanda-ta-2",
+    "rule": "khanda_ta",
+    "input": "উৎসব",
+    "display": "উৎসব",
+    "strict": "উৎসব",
+    "note": "khanda ta stays"
+  },
+  {
+    "id": "zw-1",
+    "rule": "zw",
+    "input": "ক‌ক",
+    "display": "ক‌ক",
+    "strict": "কক",
+    "note": "ZWNJ: kept in display, removed in strict"
+  },
+  {
+    "id": "zw-2",
+    "rule": "zw",
+    "input": "a​b﻿",
+    "display": "ab",
+    "strict": "ab",
+    "note": "zero-width space and BOM are always removed"
+  },
+  {
+    "id": "zw-3",
+    "rule": "zw",
+    "input": "শব্­দ",
+    "display": "শব্দ",
+    "strict": "শব্দ",
+    "note": "soft hyphen is always removed"
+  },
+  {
+    "id": "punct-1",
+    "rule": "punct",
+    "input": "আজ আমরা পড়ব। ঠিক আছে?",
+    "display": "আজ আমরা পড়ব। ঠিক আছে?",
+    "strict": "আজ আমরা পড়ব ঠিক আছে",
+    "note": "dari and question mark"
+  },
+  {
+    "id": "punct-2",
+    "rule": "punct",
+    "input": "“হ্যালো”, বলল সে।",
+    "display": "“হ্যালো”, বলল সে।",
+    "strict": "হ্যালো বলল সে",
+    "note": "curly quotes and comma"
+  },
+  {
+    "id": "punct-3",
+    "rule": "punct",
+    "input": "don't stop",
+    "display": "don't stop",
+    "strict": "dont stop",
+    "note": "apostrophe is deleted, not replaced by a space"
+  },
+  {
+    "id": "punct-4",
+    "rule": "punct",
+    "input": "১০টা | ভালো",
+    "display": "১০টা | ভালো",
+    "strict": "১০টা ভালো",
+    "note": "a pipe typed as a dari"
+  },
+  {
+    "id": "punct-5",
+    "rule": "punct",
+    "input": "ABC-def",
+    "display": "ABC-def",
+    "strict": "abc def",
+    "note": "a hyphen becomes a space"
+  },
+  {
+    "id": "digits-1",
+    "rule": "digits",
+    "input": "Python 3 শিখি",
+    "display": "Python 3 শিখি",
+    "strict": "python ৩ শিখি",
+    "note": "ASCII digit becomes Bangla in strict"
+  },
+  {
+    "id": "digits-2",
+    "rule": "digits",
+    "input": "আমার বয়স ২৫ বছর",
+    "display": "আমার বয়স ২৫ বছর",
+    "strict": "আমার বয়স ২৫ বছর",
+    "note": "Bangla digits stay"
+  },
+  {
+    "id": "digits-3",
+    "rule": "digits",
+    "input": "2024 সালে ১০ জন",
+    "display": "2024 সালে ১০ জন",
+    "strict": "২০২৪ সালে ১০ জন",
+    "note": "mixed digits"
+  },
+  {
+    "id": "space-1",
+    "rule": "space",
+    "input": "  আমি  ভাত\tখাই \n ",
+    "display": "আমি ভাত খাই",
+    "strict": "আমি ভাত খাই",
+    "note": "whitespace runs collapse and trim"
+  },
+  {
+    "id": "space-2",
+    "rule": "space",
+    "input": "আমি ভাত",
+    "display": "আমি ভাত",
+    "strict": "আমি ভাত",
+    "note": "no-break space is whitespace"
+  },
+  {
+    "id": "latin-1",
+    "rule": "latin_case",
+    "input": "আজকের ক্লাসে আমরা Loop নিয়ে কথা বলব।",
+    "display": "আজকের ক্লাসে আমরা Loop নিয়ে কথা বলব।",
+    "strict": "আজকের ক্লাসে আমরা loop নিয়ে কথা বলব",
+    "note": "Latin is lower-cased in strict only"
+  },
+  {
+    "id": "latin-2",
+    "rule": "latin_case",
+    "input": "FOR Loop",
+    "display": "FOR Loop",
+    "strict": "for loop",
+    "note": "English only"
+  },
+  {
+    "id": "empty",
+    "rule": "space",
+    "input": "",
+    "display": "",
+    "strict": ""
+  }
+]

@@ -14,6 +14,8 @@ EXAMPLE_TO_SCHEMA = {
     "quiz.json": "quiz.schema.json",
     "search-index.json": "search-index.schema.json",
     "job.json": "job.schema.json",
+    "ask-examples.json": "ask-examples.schema.json",
+    "bench.json": "bench.schema.json",
 }
 
 
@@ -79,3 +81,11 @@ def test_job_states_file_matches_schema_enums() -> None:
 def test_normalize_cases_match_schema(validator_for) -> None:
     validator = validator_for(CONTRACTS / "normalize" / "cases.schema.json")
     validator.validate(load_json(CONTRACTS / "normalize" / "cases.json"))
+
+
+def test_placeholder_bench_has_no_numbers() -> None:
+    bench = load_json(EXAMPLES / "bench.json")
+    if bench["status"] == "placeholder":
+        for row in bench["rows"]:
+            for score in row["results"].values():
+                assert score == {"wer": None, "cer": None}

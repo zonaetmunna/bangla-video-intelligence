@@ -58,9 +58,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/AsrResponse"
         "400": { $ref: "#/components/responses/Problem" }
-        "413": { $ref: "#/components/responses/Problem" }
-        "415": { $ref: "#/components/responses/Problem" }
-        "503": { $ref: "#/components/responses/Problem" }
+        "413":
+          $ref: "#/components/responses/Problem"
+          # code payload_too_large
+        "415":
+          $ref: "#/components/responses/Problem"
+          # code unsupported_media
+        "503":
+          $ref: "#/components/responses/Problem"
+          # code model_unavailable, or upstream_error when audio_url cannot be fetched
   /embed:
     post:
       operationId: embed
@@ -109,7 +115,9 @@ paths:
                     type: array
                     items:
                       $ref: "../schemas/common.schema.json#/$defs/TimeSpan"
-        "501": { $ref: "#/components/responses/Problem" }
+        "501":
+          $ref: "#/components/responses/Problem"
+          # code not_implemented
 components:
   responses:
     Problem:
@@ -151,6 +159,18 @@ components:
           minimum: 0
           default: 0
           description: Added to every returned time.
+        vad_filter:
+          type: boolean
+          default: false
+          description: Run faster-whisper's built-in Silero VAD before decoding (ignored by `fake`).
+        chunk_s:
+          type: [number, "null"]
+          exclusiveMinimum: 5
+          maximum: 600
+          default: null
+          description: |
+            Cut long audio into windows of this many seconds (5 s overlap) and merge the results.
+            Backends with a max input length (IndicConformer, 30 s) always do this.
     AsrUrlRequest:
       allOf:
         - $ref: "#/components/schemas/AsrOptions"

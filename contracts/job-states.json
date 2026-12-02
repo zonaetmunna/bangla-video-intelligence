@@ -26,6 +26,6 @@
     },
     "notes": "A step in 'failed' with attempts left goes back to 'running' after backoff. When attempts run out, the job goes to 'failed' (or 'ready_partial' if only AI steps failed)."
   },
-  "pipeline_order": ["ingest", "extract_audio", "vad", "chunk", "asr", "normalise", "align", "webvtt", "hls_package", "manifest_update", "embed", "chapters", "translate", "index"],
+  "pipeline_order": ["ingest", "extract_audio", "vad", "chunk", "asr", "normalise", "align", "webvtt", "hls_package", "manifest_update", "embed", "chapters", "translate", "quiz", "index"],
   "ai_steps": ["embed", "chapters", "translate", "quiz"]
 }

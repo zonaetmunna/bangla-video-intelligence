@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bvi.local/contracts/bench.schema.json",
+  "title": "Benchmark table",
+  "description": "The ASR benchmark table shown on the demo home page (bench.json). status 'placeholder' means no real numbers yet: every wer and cer must then be null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "note", "generated_at", "datasets", "rows"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/SchemaVersion" },
+    "status": { "enum": ["placeholder", "final"] },
+    "note": { "type": "string" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["model", "results"],
+        "properties": {
+          "model": { "type": "string", "minLength": 1 },
+          "note": { "type": "string" },
+          "results": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["wer", "cer"],
+              "properties": {
+                "wer": { "type": ["number", "null"], "minimum": 0 },
+                "cer": { "type": ["number", "null"], "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

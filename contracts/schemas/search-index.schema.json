@@ -31,7 +31,7 @@
           "duration_s": { "$ref": "common.schema.json#/$defs/Seconds" },
           "licence": { "type": "string", "description": "For example 'CC-BY-4.0' or 'own'." },
           "attribution": { "type": "string" },
-          "manifest_url": { "type": ["string", "null"], "description": "HLS master playlist, relative to the site root." },
+          "manifest_url": { "type": ["string", "null"], "description": "HLS/DASH manifest or MP4 file, relative to the site root (for example demo/demo-sample/video.mp4). The web app picks the player by file extension." },
           "poster_url": { "type": ["string", "null"] }
         }
       }

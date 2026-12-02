@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bvi.local/contracts/ask-examples.schema.json",
+  "title": "Ask examples",
+  "description": "Pre-answered questions for one video in the static demo ({video_id}/ask-examples.json). Each response has the same shape as the Go API AskResponse (openapi/api.yaml).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "video_id", "examples"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/SchemaVersion" },
+    "video_id": { "$ref": "common.schema.json#/$defs/VideoId" },
+    "sample": { "type": "boolean", "description": "True when the answers were written by hand for SAMPLE data." },
+    "note": { "type": "string" },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "question", "lang", "response"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "question": { "type": "string", "minLength": 1 },
+          "lang": { "$ref": "common.schema.json#/$defs/TrackLang" },
+          "response": { "$ref": "#/$defs/AskResponse" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Citation": {
+      "type": "object",
+      "required": ["n", "start_s", "end_s"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 1 },
+        "start_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+        "end_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+        "quote": { "type": ["string", "null"] }
+      }
+    },
+    "AskResponse": {
+      "type": "object",
+      "required": ["answer", "not_found", "citations", "model"],
+      "properties": {
+        "answer": { "type": "string", "description": "Plain text. May contain [n] markers." },
+        "not_found": { "type": "boolean" },
+        "citations": { "type": "array", "items": { "$ref": "#/$defs/Citation" } },
+        "model": { "type": "string" },
+        "cached": { "type": "boolean" }
+      }
+    }
+  }
+}
