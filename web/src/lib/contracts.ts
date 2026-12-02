@@ -119,3 +119,78 @@ export function schemaMajor(version: string): number {
 }
 
 export const SUPPORTED_SCHEMA_MAJOR = 1;
+
+/* ---------- Ask the lecture (contracts/openapi/api.yaml) ---------- */
+
+export interface AskRequest {
+  question: string;
+  lang?: TrackLang;
+}
+
+export interface Citation {
+  /** The [n] marker used in the answer text. */
+  n: number;
+  start_s: number;
+  end_s: number;
+  quote?: string | null;
+}
+
+export interface AskResponse {
+  answer: string;
+  not_found: boolean;
+  citations: Citation[];
+  model: string;
+  cached?: boolean;
+}
+
+/** RFC 9457 problem+json body. */
+export interface Problem {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  code?: string;
+}
+
+/* ---------- Web demo files that are NOT in contracts/ yet ---------- */
+/* TODO(contracts): move these two shapes into contracts/schemas/ (see web/README.md). */
+
+/** `public/demo/{video_id}/ask-examples.json`: pre-answered questions for the static demo. */
+export interface AskExample {
+  id: string;
+  question: string;
+  lang: TrackLang;
+  response: AskResponse;
+}
+
+export interface AskExamples {
+  schema_version: string;
+  video_id: string;
+  /** true when the answers were written by hand for the SAMPLE data. */
+  sample?: boolean;
+  note?: string;
+  examples: AskExample[];
+}
+
+/** One WER / CER pair. `null` means "not measured yet". */
+export interface BenchScore {
+  wer: number | null;
+  cer: number | null;
+}
+
+export interface BenchRow {
+  model: string;
+  note?: string;
+  results: Record<string, BenchScore>;
+}
+
+/** `public/demo/bench.json`: the ASR benchmark table on the home page. */
+export interface BenchTable {
+  schema_version: string;
+  /** `placeholder` = no real numbers yet. */
+  status: "placeholder" | "final";
+  note: string;
+  generated_at: string;
+  datasets: { id: string; label: string }[];
+  rows: BenchRow[];
+}

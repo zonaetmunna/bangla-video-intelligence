@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // HLS segments are named *.ts but are video, not TypeScript.
+    "public/**",
   ]),
 ]);
 

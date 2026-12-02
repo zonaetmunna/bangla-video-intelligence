@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "video_id": "demo-sample",
+  "language": "en",
+  "version": 1,
+  "source": "translation",
+  "asr_model": null,
+  "duration_s": 60,
+  "created_at": "2026-12-02T12:00:00Z",
+  "segments": [
+    {
+      "idx": 0,
+      "start_s": 0,
+      "end_s": 4.2,
+      "text": "This is a SAMPLE lecture, not a real class.",
+      "text_norm": "this is a sample lecture not a real class",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 1,
+      "start_s": 4.5,
+      "end_s": 9.8,
+      "text": "In today's class we will learn the Python for loop.",
+      "text_norm": "in today s class we will learn the python for loop",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 2,
+      "start_s": 10,
+      "end_s": 15.6,
+      "text": "A loop lets us do the same work again and again.",
+      "text_norm": "a loop lets us do the same work again and again",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 3,
+      "start_s": 16,
+      "end_s": 21.4,
+      "text": "First, let us see how the range function works.",
+      "text_norm": "first let us see how the range function works",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 4,
+      "start_s": 21.8,
+      "end_s": 27,
+      "text": "range(5) gives the numbers from zero to four.",
+      "text_norm": "range 5 gives the numbers from zero to four",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 5,
+      "start_s": 27.4,
+      "end_s": 32.9,
+      "text": "So the loop for i in range(5) runs five times.",
+      "text_norm": "so the loop for i in range 5 runs five times",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 6,
+      "start_s": 33.2,
+      "end_s": 38.5,
+      "text": "Each time, the value of i goes up by one.",
+      "text_norm": "each time the value of i goes up by one",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 7,
+      "start_s": 39,
+      "end_s": 44.6,
+      "text": "Now let us run a loop over a list.",
+      "text_norm": "now let us run a loop over a list",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 8,
+      "start_s": 45,
+      "end_s": 50.2,
+      "text": "With for name in names, each name comes once.",
+      "text_norm": "with for name in names each name comes once",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 9,
+      "start_s": 50.6,
+      "end_s": 55.4,
+      "text": "With break, the loop stops at once.",
+      "text_norm": "with break the loop stops at once",
+      "lang": "en",
+      "confidence": null
+    },
+    {
+      "idx": 10,
+      "start_s": 55.8,
+      "end_s": 60,
+      "text": "That is all for today. Next class: the while loop.",
+      "text_norm": "that is all for today next class the while loop",
+      "lang": "en",
+      "confidence": null
+    }
+  ]
+}

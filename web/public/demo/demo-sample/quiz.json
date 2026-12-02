@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "video_id": "demo-sample",
+  "transcript_version": 1,
+  "model": "sample/hand-written",
+  "questions": [
+    {
+      "id": "demo-sample-q1",
+      "chapter_idx": 1,
+      "question": "range(5) কোন সংখ্যাগুলো দেয়?",
+      "lang": "bn",
+      "options": [
+        "এক থেকে পাঁচ",
+        "শূন্য থেকে চার",
+        "শূন্য থেকে পাঁচ",
+        "শুধু পাঁচ"
+      ],
+      "answer_idx": 1,
+      "explanation": "range(5) শূন্য থেকে শুরু হয় এবং পাঁচের আগে থামে।",
+      "source": {
+        "start_s": 21.8,
+        "end_s": 27
+      }
+    },
+    {
+      "id": "demo-sample-q2",
+      "chapter_idx": 1,
+      "question": "for i in range(5) লুপটি কতবার চলে?",
+      "lang": "bn",
+      "options": [
+        "চারবার",
+        "পাঁচবার",
+        "ছয়বার"
+      ],
+      "answer_idx": 1,
+      "explanation": null,
+      "source": {
+        "start_s": 27.4,
+        "end_s": 32.9
+      }
+    },
+    {
+      "id": "demo-sample-q3",
+      "chapter_idx": 2,
+      "question": "What does break do inside a loop?",
+      "lang": "en",
+      "options": [
+        "It skips one turn",
+        "It stops the loop at once",
+        "It restarts the loop"
+      ],
+      "answer_idx": 1,
+      "explanation": "break leaves the loop immediately. (continue would skip one turn.)",
+      "source": {
+        "start_s": 50.6,
+        "end_s": 55.4
+      }
+    }
+  ]
+}

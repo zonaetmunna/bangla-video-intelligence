@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "video_id": "demo-sample",
+  "language": "bn",
+  "version": 1,
+  "source": "human_edit",
+  "asr_model": null,
+  "duration_s": 60,
+  "created_at": "2026-12-02T12:00:00Z",
+  "segments": [
+    {
+      "idx": 0,
+      "start_s": 0,
+      "end_s": 4.2,
+      "text": "এটি একটি নমুনা (SAMPLE) লেকচার, আসল ক্লাস নয়।",
+      "text_norm": "এটি একটি নমুনা sample লেকচার আসল ক্লাস নয়",
+      "lang": "mixed",
+      "confidence": 0.95
+    },
+    {
+      "idx": 1,
+      "start_s": 4.5,
+      "end_s": 9.8,
+      "text": "আজকের ক্লাসে আমরা Python এর for loop শিখব।",
+      "text_norm": "আজকের ক্লাসে আমরা python এর for loop শিখব",
+      "lang": "mixed",
+      "confidence": 0.91
+    },
+    {
+      "idx": 2,
+      "start_s": 10,
+      "end_s": 15.6,
+      "text": "loop দিয়ে একই কাজ বারবার করা যায়।",
+      "text_norm": "loop দিয়ে একই কাজ বারবার করা যায়",
+      "lang": "mixed",
+      "confidence": 0.88
+    },
+    {
+      "idx": 3,
+      "start_s": 16,
+      "end_s": 21.4,
+      "text": "প্রথমে দেখি range ফাংশন কীভাবে কাজ করে।",
+      "text_norm": "প্রথমে দেখি range ফাংশন কীভাবে কাজ করে",
+      "lang": "mixed",
+      "confidence": 0.84
+    },
+    {
+      "idx": 4,
+      "start_s": 21.8,
+      "end_s": 27,
+      "text": "range(5) শূন্য থেকে চার পর্যন্ত সংখ্যা দেয়।",
+      "text_norm": "range 5 শূন্য থেকে চার পর্যন্ত সংখ্যা দেয়",
+      "lang": "mixed",
+      "confidence": 0.79
+    },
+    {
+      "idx": 5,
+      "start_s": 27.4,
+      "end_s": 32.9,
+      "text": "তাই for i in range(5) লুপটি পাঁচবার চলে।",
+      "text_norm": "তাই for i in range 5 লুপটি পাঁচবার চলে",
+      "lang": "mixed",
+      "confidence": 0.86
+    },
+    {
+      "idx": 6,
+      "start_s": 33.2,
+      "end_s": 38.5,
+      "text": "প্রতিবার i এর মান এক করে বাড়ে।",
+      "text_norm": "প্রতিবার i এর মান এক করে বাড়ে",
+      "lang": "mixed",
+      "confidence": 0.52
+    },
+    {
+      "idx": 7,
+      "start_s": 39,
+      "end_s": 44.6,
+      "text": "এখন একটি list এর উপর loop চালাই।",
+      "text_norm": "এখন একটি list এর উপর loop চালাই",
+      "lang": "mixed",
+      "confidence": 0.9
+    },
+    {
+      "idx": 8,
+      "start_s": 45,
+      "end_s": 50.2,
+      "text": "for name in names লিখলে প্রতিটি নাম একবার আসে।",
+      "text_norm": "for name in names লিখলে প্রতিটি নাম একবার আসে",
+      "lang": "mixed",
+      "confidence": 0.83
+    },
+    {
+      "idx": 9,
+      "start_s": 50.6,
+      "end_s": 55.4,
+      "text": "break দিলে loop সাথে সাথে থেমে যায়।",
+      "text_norm": "break দিলে loop সাথে সাথে থেমে যায়",
+      "lang": "mixed",
+      "confidence": 0.89
+    },
+    {
+      "idx": 10,
+      "start_s": 55.8,
+      "end_s": 60,
+      "text": "আজ এই পর্যন্ত, পরের ক্লাসে while loop দেখব।",
+      "text_norm": "আজ এই পর্যন্ত পরের ক্লাসে while loop দেখব",
+      "lang": "mixed",
+      "confidence": null
+    }
+  ]
+}

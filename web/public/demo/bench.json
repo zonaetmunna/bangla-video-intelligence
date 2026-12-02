@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "status": "placeholder",
+  "note": "Placeholder. No benchmark has been run yet, so there are no numbers. Real results will come from make bench (evals/).",
+  "generated_at": "2026-12-02T12:00:00Z",
+  "datasets": [
+    {
+      "id": "fleurs-bn",
+      "label": "FLEURS bn (test)"
+    },
+    {
+      "id": "cv-bn",
+      "label": "Common Voice bn"
+    },
+    {
+      "id": "bvi-lectures",
+      "label": "Our lecture set"
+    }
+  ],
+  "rows": [
+    {
+      "model": "openai/whisper-large-v3-turbo",
+      "note": "zero-shot",
+      "results": {
+        "fleurs-bn": {
+          "wer": null,
+          "cer": null
+        },
+        "cv-bn": {
+          "wer": null,
+          "cer": null
+        },
+        "bvi-lectures": {
+          "wer": null,
+          "cer": null
+        }
+      }
+    },
+    {
+      "model": "Whisper turbo, Bangla fine-tune",
+      "results": {
+        "fleurs-bn": {
+          "wer": null,
+          "cer": null
+        },
+        "cv-bn": {
+          "wer": null,
+          "cer": null
+        },
+        "bvi-lectures": {
+          "wer": null,
+          "cer": null
+        }
+      }
+    },
+    {
+      "model": "IndicConformer (bn)",
+      "results": {
+        "fleurs-bn": {
+          "wer": null,
+          "cer": null
+        },
+        "cv-bn": {
+          "wer": null,
+          "cer": null
+        },
+        "bvi-lectures": {
+          "wer": null,
+          "cer": null
+        }
+      }
+    }
+  ]
+}

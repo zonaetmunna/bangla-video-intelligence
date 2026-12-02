@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "video_id": "demo-sample",
+  "sample": true,
+  "note": "SAMPLE answers written by hand. They show the answer format; no AI model made them.",
+  "examples": [
+    {
+      "id": "ask-1",
+      "question": "range(5) কোন কোন সংখ্যা দেয়?",
+      "lang": "bn",
+      "response": {
+        "answer": "range(5) শূন্য থেকে চার পর্যন্ত পাঁচটি সংখ্যা দেয় [1]। তাই লুপটি পাঁচবার চলে [2]।",
+        "not_found": false,
+        "citations": [
+          {
+            "n": 1,
+            "start_s": 21.8,
+            "end_s": 27,
+            "quote": "range(5) শূন্য থেকে চার পর্যন্ত সংখ্যা দেয়।"
+          },
+          {
+            "n": 2,
+            "start_s": 27.4,
+            "end_s": 32.9,
+            "quote": "তাই for i in range(5) লুপটি পাঁচবার চলে।"
+          }
+        ],
+        "model": "sample/hand-written",
+        "cached": true
+      }
+    },
+    {
+      "id": "ask-2",
+      "question": "How do I stop a loop early?",
+      "lang": "en",
+      "response": {
+        "answer": "Use break. The loop stops at once [1].",
+        "not_found": false,
+        "citations": [
+          {
+            "n": 1,
+            "start_s": 50.6,
+            "end_s": 55.4,
+            "quote": "break দিলে loop সাথে সাথে থেমে যায়।"
+          }
+        ],
+        "model": "sample/hand-written",
+        "cached": true
+      }
+    },
+    {
+      "id": "ask-3",
+      "question": "এই লেকচারে কি recursion নিয়ে কিছু আছে?",
+      "lang": "bn",
+      "response": {
+        "answer": "এই লেকচারে recursion নিয়ে কিছু বলা হয়নি।",
+        "not_found": true,
+        "citations": [],
+        "model": "sample/hand-written",
+        "cached": true
+      }
+    }
+  ]
+}

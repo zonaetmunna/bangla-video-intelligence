@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "video_id": "demo-sample",
+  "transcript_version": 1,
+  "model": "sample/hand-written",
+  "chapters": [
+    {
+      "idx": 0,
+      "start_s": 0,
+      "end_s": 10,
+      "title_bn": "ভূমিকা",
+      "title_en": "Introduction",
+      "summary": "What this SAMPLE class is about."
+    },
+    {
+      "idx": 1,
+      "start_s": 10,
+      "end_s": 39,
+      "title_bn": "range আর for loop",
+      "title_en": "range and the for loop",
+      "summary": "How range(5) works and how many times the loop runs."
+    },
+    {
+      "idx": 2,
+      "start_s": 39,
+      "end_s": 60,
+      "title_bn": "list, break আর শেষ কথা",
+      "title_en": "Lists, break and wrap-up",
+      "summary": "Looping over a list and stopping early with break."
+    }
+  ]
+}

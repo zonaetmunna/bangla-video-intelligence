@@ -1,0 +1,53 @@
+WEBVTT
+
+0
+00:00:00.000 --> 00:00:04.200
+This is a SAMPLE lecture, not a real
+class.
+
+1
+00:00:04.500 --> 00:00:09.800
+In today's class we will learn the Python
+for loop.
+
+2
+00:00:10.000 --> 00:00:15.600
+A loop lets us do the same work again and
+again.
+
+3
+00:00:16.000 --> 00:00:21.400
+First, let us see how the range function
+works.
+
+4
+00:00:21.800 --> 00:00:27.000
+range(5) gives the numbers from zero to
+four.
+
+5
+00:00:27.400 --> 00:00:32.900
+So the loop for i in range(5) runs five
+times.
+
+6
+00:00:33.200 --> 00:00:38.500
+Each time, the value of i goes up by one.
+
+7
+00:00:39.000 --> 00:00:44.600
+Now let us run a loop over a list.
+
+8
+00:00:45.000 --> 00:00:50.200
+With for name in names, each name comes
+once.
+
+9
+00:00:50.600 --> 00:00:55.400
+With break, the loop stops at once.
+
+10
+00:00:55.800 --> 00:01:00.000
+That is all for today. Next class: the
+while loop.
