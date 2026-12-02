@@ -12,7 +12,7 @@ This file explains the shared contracts in `contracts/`. Every part of the proje
 4. **Times are seconds** (number, up to 3 decimals) from the start of the video. A span is `[start_s, end_s)`: start included, end not included.
 5. **Text is UTF-8.** Display text keeps punctuation. `text_norm` is the strict normalised form (see the normaliser rules in `DESIGN.md` section 3.2).
 6. **Language codes:** `bn`, `en`, and `mixed` (Bangla with English words) for a single line. A whole track or transcript is `bn` or `en`.
-7. **Errors:** RFC 9457 `application/problem+json` with a stable `code` field (for example `not_found`, `invalid_input`, `rate_limited`, `model_unavailable`, `unsupported_media`).
+7. **Errors:** RFC 9457 `application/problem+json` with a stable `code` field (for example `not_found`, `invalid_input`, `rate_limited`, `model_unavailable`, `unsupported_media`). The inference service also uses `upstream_error` (503, `audio_url` could not be fetched), `payload_too_large` (413) and `not_implemented` (501, `/vad` for now).
 
 ## 2. Layout and owners
 
@@ -36,13 +36,15 @@ This layout is a little different from `TASKS.md` (which says `apps/web`, `servi
 | `schemas/chapters.schema.json` | `chapters.json` |
 | `schemas/quiz.schema.json` | `quiz.json` |
 | `schemas/search-index.schema.json` | `search-index.json` for the static demo (+ optional `vectors.bin`) |
+| `schemas/ask-examples.schema.json` | `{video_id}/ask-examples.json`: pre-answered questions for the static demo |
+| `schemas/bench.schema.json` | `bench.json`: the benchmark table shown on the demo home page |
 | `schemas/job.schema.json` | Job and job step objects |
 | `job-states.json` | Allowed job and step state changes (machine-readable) |
 | `openapi/inference.yaml` | Python inference service HTTP API |
 | `openapi/api.yaml` | Go API |
 | `subtitles/example.bn.vtt` | A WebVTT file that follows section 5 |
 | `normalize/cases.schema.json` | Format of the shared normaliser golden cases |
-| `normalize/cases.json` | The golden cases (empty now; builder C fills it, Go and Python both test against it) |
+| `normalize/cases.json` | The golden cases (65 now). Go (`api/internal/normalize`), `evals/bvi_evals/normalize.py` and `bvi_text` all test against it |
 | `examples/*.json` | One valid example per schema |
 | `fakes/fake-hash-64.json` | Golden vectors for the fake embedder (section 6), so Go and Python agree |
 | `tests/` | Pytest checks: schemas are valid, examples match, OpenAPI is valid, VTT rules |
@@ -77,7 +79,7 @@ Multiple-choice questions, 2 to 6 options, `answer_idx < options.length`. Every 
   - `segment` = one subtitle line, id `{video_id}:s{idx}`. Used for keyword search with MiniSearch.
   - `chunk` = a 45 to 60 s window with 15 s overlap, id `{video_id}:c{n}`. Used for semantic search and "ask".
 - `minisearch`: options for `new MiniSearch(...)`. Default: search `text_norm`, store `video_id`, `start_s`, `end_s`, `text`, `lang`.
-- `vectors` (optional): float32, little-endian, L2-normalised vectors in a separate file (`vectors.bin`). Row `i` belongs to `doc_ids[i]`. File size = `len(doc_ids) * dim * 4` bytes. Cosine similarity = dot product. The query must be embedded with the same model; in the browser this means the demo can only offer semantic search for pre-answered or pre-embedded queries, or with a small in-browser model (decide in week 4).
+- `vectors` (optional): float32, little-endian, L2-normalised vectors in a separate file (`vectors.bin`). Row `i` belongs to `doc_ids[i]`. File size = `len(doc_ids) * dim * 4` bytes. Cosine similarity = dot product. Chunk vectors are made from the chunk's `text` (display form) as `kind: passage`. A query is embedded from the display-normalised query (NFC, spaces collapsed) as `kind: query`. The query must be embedded with the same model; in the browser this means the demo can only offer semantic search for pre-answered or pre-embedded queries, or with a small in-browser model (decide in week 4).
 
 ### 4.5 Job
 
@@ -155,8 +157,14 @@ web/public/demo/
     quiz.json
     subtitles/bn.vtt
     subtitles/en.vtt
-    hls/master.m3u8          # optional; small files only
+    hls/master.v{ms}.m3u8    # optional; small files only (cmd/process copies them here)
+    ask-examples.json        # optional, ask-examples.schema.json (pre-answered questions)
+  bench.json                 # optional, bench.schema.json (benchmark table)
 ```
+
+`manifest_url` in `search-index.json` is relative to the site root: an HLS/DASH manifest or a plain MP4 file (the web app picks the player by file extension). Example: `demo/demo-sample/video.mp4`.
+
+The Go exporter (`api/cmd/export`, `api/cmd/process`) writes everything above except `ask-examples.json` and `bench.json`. `scripts/check_bundle.py <dir>` checks a bundle against the schemas.
 
 The same JSON shapes come from the Go API, so the web app can switch between "static" and "API" mode with one data-source interface.
 
@@ -169,9 +177,13 @@ vad/{sha256}.json
 chunks/{sha256}.json
 asr/{sha256}/{model}.json
 vtt/{video_id}/{lang}.v{n}.vtt
-hls/{video_id}/v{n}/...       renditions, segments
-hls/{video_id}/master.v{n}.m3u8
+hls/{video_id}/v{n}-{key8}/...     renditions, segments ({key8} = first 8 chars of the step key,
+                                   so a new rendition config never overwrites old files)
+hls/{video_id}/subs/{lang}.v{ms}.vtt and .m3u8   subtitle copies for the master playlist
+hls/{video_id}/master.v{unix_ms}.m3u8
 ```
+
+The `hls/` and `vtt/` prefixes are public-read (set by `deploy/minio-init.sh`), so a browser can play `manifest_url`.
 
 Never edit an object in place. Write a new version and switch the pointer in Postgres.
 
@@ -187,7 +199,7 @@ One interface in Go (and one in Python for the evals). Providers: `fake`, `ollam
 
 Local venvs use **Python 3.14** (`services/inference/.venv`, `evals/.venv`). On 2026-12-02 every light dependency installed from wheels on 3.14, including faster-whisper 1.2.1, ctranslate2 4.9.1, onnxruntime 1.32.0 and PyAV 19.
 
-**Fallback:** if a later dependency (for example NeMo for IndicConformer, or PyTorch for sentence-transformers) has no 3.14 wheel, do not fight it. Run that part in Docker on `python:3.12-slim` (change the `FROM` line in `services/inference/Dockerfile`), or on a free Kaggle notebook. The code supports Python 3.12 and up (`requires-python = ">=3.12"`).
+**Fallback:** if a later dependency (for example NeMo for IndicConformer, or PyTorch for sentence-transformers) has no 3.14 wheel, do not fight it. Run that part in Docker on `python:3.12-slim`, or on a free Kaggle notebook. The inference `Dockerfile` already uses `python:3.12-slim` (the code is tested on 3.14 locally; 3.12 is not tested on this laptop). The code supports Python 3.12 and up (`requires-python = ">=3.12"`).
 
 `sentence-transformers` is optional (`requirements-optional.txt`). It pulls PyTorch; install the CPU-only build to save about 4 GB.
 
