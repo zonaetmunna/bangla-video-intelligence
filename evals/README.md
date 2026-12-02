@@ -43,7 +43,7 @@ evals/
 cd evals
 python3.14 -m venv .venv            # already created by the scaffold
 .venv/bin/pip install -r requirements.txt
-.venv/bin/pytest                    # about 170 tests, under 1 second
+.venv/bin/pytest                    # about 300 tests, under 1 second
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
@@ -71,7 +71,12 @@ python -m evals asr report --ci
 # RAG: get answers from the Go API, then score them
 python -m evals rag ask --golden evals/rag/golden --api-url http://localhost:8080 --out preds.jsonl
 python -m evals rag run --golden evals/rag/golden --predictions preds.jsonl \
-    --transcript web/public/demo/phy01/transcript.bn.json --judge llm --llm-provider groq
+    --transcript web/public/demo/<video-id>/transcript.bn.json --judge llm --llm-provider groq
+
+# RAG: try the metrics now on the test fixtures (no API, no LLM, no key)
+python -m evals rag run --golden evals/tests/fixtures/rag/demo01.yaml \
+    --predictions evals/tests/fixtures/rag/predictions.jsonl \
+    --transcript evals/tests/fixtures/rag/transcript.demo01.json --judge fake --out /tmp/rag-demo
 
 # Normaliser
 python -m evals normalize "আমি Function-টা 3 বার কল করলাম।"     # -> আমি function টা ৩ বার কল করলাম
