@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bvi.local/contracts/job.schema.json",
+  "title": "Job",
+  "description": "One pipeline run for one video, with one entry per step. Allowed state changes are in contracts/job-states.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "video_id", "pipeline", "state", "created_at", "steps"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "video_id": { "type": "string" },
+    "pipeline": { "type": "string", "enum": ["full", "reasr", "reembed"] },
+    "state": { "$ref": "#/$defs/JobState" },
+    "est_cost_usd": { "type": ["number", "null"], "minimum": 0, "description": "Always 0 in the zero-cost setup; kept for the budget guard." },
+    "error": { "type": ["string", "null"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": ["string", "null"], "format": "date-time" },
+    "steps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/JobStep" }
+    }
+  },
+  "$defs": {
+    "JobState": {
+      "type": "string",
+      "enum": ["queued", "running", "retry_scheduled", "ready", "ready_partial", "failed", "cancelled"]
+    },
+    "StepState": {
+      "type": "string",
+      "enum": ["pending", "running", "succeeded", "failed", "skipped"]
+    },
+    "StepName": {
+      "type": "string",
+      "enum": ["ingest", "extract_audio", "vad", "chunk", "asr", "normalise", "align", "webvtt", "hls_package", "manifest_update", "embed", "chapters", "translate", "index", "quiz"]
+    },
+    "JobStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "state", "attempts"],
+      "properties": {
+        "step": { "$ref": "#/$defs/StepName" },
+        "state": { "$ref": "#/$defs/StepState" },
+        "step_key": { "type": "string", "description": "Idempotency key: sha256(video_sha + step + step_config + model_id + model_version + code_version)." },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "started_at": { "type": ["string", "null"], "format": "date-time" },
+        "finished_at": { "type": ["string", "null"], "format": "date-time" },
+        "error": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

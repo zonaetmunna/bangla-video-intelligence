@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "video_id": "demo-sample",
+  "transcript_version": 1,
+  "model": "fake",
+  "questions": [
+    {
+      "id": "demo-sample-q1",
+      "chapter_idx": 1,
+      "question": "উদাহরণে i এর মান কোথা থেকে শুরু হয়?",
+      "lang": "bn",
+      "options": ["শূন্য", "এক", "দশ"],
+      "answer_idx": 0,
+      "explanation": null,
+      "source": { "start_s": 8.1, "end_s": 12.5 }
+    }
+  ]
+}

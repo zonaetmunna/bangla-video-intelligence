@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bvi.local/contracts/quiz.schema.json",
+  "title": "Quiz",
+  "description": "Multiple-choice questions for one video. Each question links to the moment in the video that answers it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "video_id", "transcript_version", "questions"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/SchemaVersion" },
+    "video_id": { "$ref": "common.schema.json#/$defs/VideoId" },
+    "transcript_version": { "type": "integer", "minimum": 1 },
+    "model": { "type": "string" },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "question", "lang", "options", "answer_idx", "source"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "chapter_idx": { "type": ["integer", "null"], "minimum": 0 },
+          "question": { "type": "string", "minLength": 1 },
+          "lang": { "$ref": "common.schema.json#/$defs/TrackLang" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "answer_idx": { "type": "integer", "minimum": 0, "description": "Index into options. Must be < options.length." },
+          "explanation": { "type": ["string", "null"] },
+          "source": { "$ref": "common.schema.json#/$defs/TimeSpan" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.pnpm-store/
+
+# Go
+/api/bin/
+coverage.out
+
+# Models, media and big data (never commit these)
+models/
+*.ct2/
+*.onnx
+*.safetensors
+*.pt
+*.gguf
+media/
+data/
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.m4s
+evals/cache/
+evals/**/downloads/
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.pem
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

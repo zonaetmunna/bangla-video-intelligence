@@ -1,0 +1,23 @@
+[project]
+name = "bvi-evals"
+version = "0.1.0"
+description = "BVI eval harness: Bangla ASR benchmark, retrieval and RAG evals"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "ffmpeg: needs the ffmpeg binary (skipped when missing)",
+  "slow: downloads a dataset or runs a real model (not run in CI)",
+  "network: needs the internet (not run in CI)",
+]
+addopts = "-m 'not slow and not network'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

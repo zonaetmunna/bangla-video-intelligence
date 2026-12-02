@@ -1,0 +1,10 @@
+Bangla Video Intelligence
+Copyright 2026 The Bangla Video Intelligence authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party notes:
+- ffmpeg is used as a separate command-line program and is not linked into this code.
+  Its licence (LGPL or GPL) depends on the build you install.
+- Machine learning models and datasets are downloaded at run time and keep their own
+  licences. See docs/DESIGN.md section 8.3. They are not included in this repository.

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "description": "Allowed state changes for jobs and job steps. Go and Python both test against this file.",
+  "job": {
+    "initial": "queued",
+    "final": ["ready", "ready_partial", "failed", "cancelled"],
+    "transitions": {
+      "queued": ["running", "cancelled"],
+      "running": ["ready", "ready_partial", "failed", "retry_scheduled", "cancelled"],
+      "retry_scheduled": ["running", "failed", "cancelled"],
+      "ready": [],
+      "ready_partial": [],
+      "failed": [],
+      "cancelled": []
+    }
+  },
+  "step": {
+    "initial": "pending",
+    "final": ["succeeded", "skipped"],
+    "transitions": {
+      "pending": ["running", "skipped"],
+      "running": ["succeeded", "failed"],
+      "failed": ["running"],
+      "succeeded": [],
+      "skipped": []
+    },
+    "notes": "A step in 'failed' with attempts left goes back to 'running' after backoff. When attempts run out, the job goes to 'failed' (or 'ready_partial' if only AI steps failed)."
+  },
+  "pipeline_order": ["ingest", "extract_audio", "vad", "chunk", "asr", "normalise", "align", "webvtt", "hls_package", "manifest_update", "embed", "chapters", "translate", "index"],
+  "ai_steps": ["embed", "chapters", "translate", "quiz"]
+}

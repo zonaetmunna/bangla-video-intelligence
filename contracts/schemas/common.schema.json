@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bvi.local/contracts/common.schema.json",
+  "title": "Common definitions",
+  "description": "Shared types used by every BVI artifact and API.",
+  "$defs": {
+    "SchemaVersion": {
+      "description": "Contract version as MAJOR.MINOR. A MAJOR change breaks readers.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "VideoId": {
+      "description": "Video id. A UUID in the API; a short slug (a-z, 0-9, -) is allowed in the static demo.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+    },
+    "Seconds": {
+      "description": "Time in seconds from the start of the video, at most 3 decimals (milliseconds).",
+      "type": "number",
+      "minimum": 0
+    },
+    "Lang": {
+      "description": "Language of a text. ISO 639-1. 'mixed' = Bangla with English words (code-switching).",
+      "type": "string",
+      "enum": ["bn", "en", "mixed"]
+    },
+    "TrackLang": {
+      "description": "Language of a whole track or transcript.",
+      "type": "string",
+      "enum": ["bn", "en"]
+    },
+    "Confidence": {
+      "description": "Model confidence in [0, 1], or null when the model gives none. For Whisper: exp(avg_logprob), clamped to [0, 1].",
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "TimeSpan": {
+      "type": "object",
+      "required": ["start_s", "end_s"],
+      "properties": {
+        "start_s": { "$ref": "#/$defs/Seconds" },
+        "end_s": { "$ref": "#/$defs/Seconds" }
+      }
+    },
+    "Problem": {
+      "description": "Error body, RFC 9457 (application/problem+json).",
+      "type": "object",
+      "required": ["type", "title", "status"],
+      "properties": {
+        "type": { "type": "string", "description": "URI or 'about:blank'." },
+        "title": { "type": "string" },
+        "status": { "type": "integer", "minimum": 400, "maximum": 599 },
+        "detail": { "type": "string" },
+        "instance": { "type": "string" },
+        "code": {
+          "type": "string",
+          "description": "Stable machine code, for example 'not_found', 'invalid_input', 'rate_limited', 'model_unavailable', 'ffmpeg_missing'."
+        }
+      }
+    }
+  }
+}

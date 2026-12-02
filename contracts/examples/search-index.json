@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-02T12:00:00Z",
+  "minisearch": {
+    "idField": "id",
+    "fields": ["text_norm"],
+    "storeFields": ["video_id", "start_s", "end_s", "text", "lang"]
+  },
+  "videos": [
+    {
+      "video_id": "demo-sample",
+      "title": "Sample: for loop (Bangla)",
+      "duration_s": 12.5,
+      "licence": "own",
+      "attribution": "Sample text written for tests.",
+      "manifest_url": null,
+      "poster_url": null
+    }
+  ],
+  "documents": [
+    { "id": "demo-sample:s0", "video_id": "demo-sample", "kind": "segment", "start_s": 0.0, "end_s": 3.2, "text": "আজকের ক্লাসে আমরা loop নিয়ে কথা বলব।", "text_norm": "আজকের ক্লাসে আমরা loop নিয়ে কথা বলব", "lang": "mixed" },
+    { "id": "demo-sample:c0", "video_id": "demo-sample", "kind": "chunk", "start_s": 0.0, "end_s": 12.5, "text": "আজকের ক্লাসে আমরা loop নিয়ে কথা বলব। প্রথমে দেখি for loop কীভাবে কাজ করে।", "text_norm": "আজকের ক্লাসে আমরা loop নিয়ে কথা বলব প্রথমে দেখি for loop কীভাবে কাজ করে", "lang": "mixed" }
+  ],
+  "vectors": {
+    "model": "fake-hash-64",
+    "dim": 64,
+    "dtype": "float32",
+    "byte_order": "little",
+    "normalized": true,
+    "file": "vectors.bin",
+    "doc_ids": ["demo-sample:c0"]
+  }
+}

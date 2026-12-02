@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bvi.local/contracts/search-index.schema.json",
+  "title": "Static search index",
+  "description": "Precomputed search data for the static demo (no server). The web app loads it into MiniSearch for keyword search. Optional vectors give semantic search in the browser.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "videos", "documents"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/SchemaVersion" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "minisearch": {
+      "type": "object",
+      "description": "Options to pass to new MiniSearch(...). Defaults are shown.",
+      "additionalProperties": false,
+      "properties": {
+        "idField": { "const": "id" },
+        "fields": { "type": "array", "items": { "type": "string" }, "default": ["text_norm"] },
+        "storeFields": { "type": "array", "items": { "type": "string" }, "default": ["video_id", "start_s", "end_s", "text", "lang"] }
+      }
+    },
+    "videos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["video_id", "title", "duration_s", "licence", "attribution"],
+        "properties": {
+          "video_id": { "$ref": "common.schema.json#/$defs/VideoId" },
+          "title": { "type": "string" },
+          "duration_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+          "licence": { "type": "string", "description": "For example 'CC-BY-4.0' or 'own'." },
+          "attribution": { "type": "string" },
+          "manifest_url": { "type": ["string", "null"], "description": "HLS master playlist, relative to the site root." },
+          "poster_url": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "video_id", "kind", "start_s", "end_s", "text", "text_norm", "lang"],
+        "properties": {
+          "id": { "type": "string", "description": "'{video_id}:s{idx}' for a segment, '{video_id}:c{n}' for a chunk." },
+          "video_id": { "$ref": "common.schema.json#/$defs/VideoId" },
+          "kind": { "type": "string", "enum": ["segment", "chunk"], "description": "segment = one subtitle line (keyword search). chunk = 45 to 60 s window (semantic search, ask)." },
+          "start_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+          "end_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+          "text": { "type": "string" },
+          "text_norm": { "type": "string" },
+          "lang": { "$ref": "common.schema.json#/$defs/Lang" }
+        }
+      }
+    },
+    "vectors": {
+      "description": "Optional. Dense vectors for chunk documents, stored in a separate binary file to keep the JSON small.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["model", "dim", "dtype", "file", "doc_ids"],
+      "properties": {
+        "model": { "type": "string", "description": "For example 'BAAI/bge-m3' or 'fake-hash-64' in tests." },
+        "dim": { "type": "integer", "minimum": 1 },
+        "dtype": { "const": "float32" },
+        "byte_order": { "const": "little" },
+        "normalized": { "type": "boolean", "default": true, "description": "If true, cosine similarity = dot product." },
+        "file": { "type": "string", "description": "Path relative to the index file. Size = len(doc_ids) * dim * 4 bytes." },
+        "doc_ids": { "type": "array", "items": { "type": "string" }, "description": "Row i of the file is the vector of doc_ids[i]." }
+      }
+    }
+  }
+}

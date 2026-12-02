@@ -1,0 +1,6 @@
+# OPTIONAL: real embeddings (BGE-M3 / multilingual-e5).
+# This pulls PyTorch (large). Install the CPU-only build to save about 4 GB:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements-optional.txt
+# Tests never need this file: they use a fake embedder.
+sentence-transformers>=3.3

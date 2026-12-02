@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bvi.local/contracts/normalize-cases.schema.json",
+  "title": "Normaliser golden cases",
+  "description": "Shared by the Go normaliser (api) and the Python twin (evals). File: contracts/normalize/cases.json. Both must give exactly 'display' and 'strict' for each input.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "input", "display", "strict"],
+    "properties": {
+      "id": { "type": "string" },
+      "rule": { "type": "string", "description": "nfc | nukta | khanda_ta | zw | punct | digits | space | latin_case" },
+      "input": { "type": "string" },
+      "display": { "type": "string", "description": "Expected output of normalize(text, mode=display)." },
+      "strict": { "type": "string", "description": "Expected output of normalize(text, mode=strict), used for WER and search." },
+      "note": { "type": "string" }
+    }
+  }
+}

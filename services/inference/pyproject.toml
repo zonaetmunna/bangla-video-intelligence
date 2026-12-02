@@ -1,0 +1,22 @@
+[project]
+name = "bvi-inference"
+version = "0.1.0"
+description = "BVI inference service: ASR and embeddings over HTTP"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "ffmpeg: needs the ffmpeg binary (skipped when missing)",
+  "slow: downloads or runs a real model (not run in CI)",
+]
+addopts = "-m 'not slow'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bvi.local/contracts/transcript.schema.json",
+  "title": "Transcript",
+  "description": "One transcript version of one video in one language. File name: transcript.{lang}.json. Segments are subtitle-sized lines, sorted by start_s, and do not overlap.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "video_id", "language", "version", "source", "duration_s", "segments"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/SchemaVersion" },
+    "video_id": { "$ref": "common.schema.json#/$defs/VideoId" },
+    "language": { "$ref": "common.schema.json#/$defs/TrackLang" },
+    "version": { "type": "integer", "minimum": 1, "description": "Transcript version. A human edit or a re-run makes a new version." },
+    "source": { "type": "string", "enum": ["asr", "translation", "human_edit"] },
+    "asr_model": { "type": ["string", "null"], "description": "Model id, for example 'mozilla-ai/whisper-large-v3-turbo-bn@<revision>'. Null for translations." },
+    "duration_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "segments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Segment" }
+    }
+  },
+  "$defs": {
+    "Segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idx", "start_s", "end_s", "text", "lang", "confidence"],
+      "properties": {
+        "idx": { "type": "integer", "minimum": 0, "description": "0-based, consecutive. Also the WebVTT cue id, so translations keep the same times." },
+        "start_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+        "end_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+        "text": { "type": "string", "minLength": 1, "description": "Display text (light normalisation, punctuation kept)." },
+        "text_norm": { "type": "string", "description": "Optional. Strict normalised text for search and WER." },
+        "lang": { "$ref": "common.schema.json#/$defs/Lang" },
+        "confidence": { "$ref": "common.schema.json#/$defs/Confidence" },
+        "avg_logprob": { "type": ["number", "null"] },
+        "words": {
+          "type": "array",
+          "description": "Optional word timestamps (Whisper only).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["w", "start_s", "end_s"],
+            "properties": {
+              "w": { "type": "string" },
+              "start_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+              "end_s": { "$ref": "common.schema.json#/$defs/Seconds" },
+              "p": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}
