@@ -20,7 +20,7 @@ from bvi_evals.paths import LLM_REPLAY_DIR
 PROVIDERS = ("fake", "ollama", "gemini", "github", "groq", "openai_compatible")
 _KEY_FALLBACK = {"gemini": "GEMINI_API_KEY", "groq": "GROQ_API_KEY", "github": "GITHUB_TOKEN"}
 _DEFAULT_MODEL = {
-    "ollama": "qwen3:4b",
+    "ollama": "qwen3:4b-instruct",
     "gemini": "gemini-2.5-flash",
     "github": "openai/gpt-4.1-mini",
     "groq": "llama-3.3-70b-versatile",

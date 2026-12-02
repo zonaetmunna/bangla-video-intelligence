@@ -120,7 +120,7 @@ def test_openai_compatible_no_retry_on_400() -> None:
 def test_factory() -> None:
     assert make_provider(env={}).name == "fake"
     p = make_provider(env={"LLM_PROVIDER": "ollama"})
-    assert (p.name, p.model) == ("ollama", "qwen3:4b")
+    assert (p.name, p.model) == ("ollama", "qwen3:4b-instruct")
     with pytest.raises(LLMError, match="API key"):
         make_provider("groq", env={})
     assert make_provider("groq", env={"GROQ_API_KEY": "k"}).name == "groq"

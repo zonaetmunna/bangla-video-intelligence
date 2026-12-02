@@ -200,7 +200,7 @@ func TestFactory(t *testing.T) {
 
 	p, err = New(Config{Provider: "ollama"})
 	require.NoError(t, err)
-	assert.Equal(t, "ollama/qwen3:4b", p.ID())
+	assert.Equal(t, "ollama/qwen3:4b-instruct", p.ID())
 
 	p, err = New(Config{Provider: "gemini", ReplayMode: ModeReplay, ReplayDir: t.TempDir()})
 	require.NoError(t, err)

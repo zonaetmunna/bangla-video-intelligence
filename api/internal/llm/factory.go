@@ -26,7 +26,7 @@ type preset struct {
 
 // Presets for the free providers. Free tiers change often; check limits on sign-up.
 var presets = map[string]preset{
-	"ollama":            {baseURL: "http://localhost:11434/v1", model: "qwen3:4b"},
+	"ollama":            {baseURL: "http://localhost:11434/v1", model: "qwen3:4b-instruct"},
 	"groq":              {baseURL: "https://api.groq.com/openai/v1", model: "llama-3.1-8b-instant", needsKey: true},
 	"github":            {baseURL: "https://models.github.ai/inference", model: "openai/gpt-4.1-mini", needsKey: true},
 	"openai_compatible": {},

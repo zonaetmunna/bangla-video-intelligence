@@ -393,5 +393,5 @@ components:
         citations:
           type: array
           items: { $ref: "#/components/schemas/Citation" }
-        model: { type: string, description: "LLM id, for example 'ollama/qwen3:4b' or 'fake'." }
+        model: { type: string, description: "LLM id, for example 'ollama/qwen3:4b-instruct' or 'fake'." }
         cached: { type: boolean, default: false }

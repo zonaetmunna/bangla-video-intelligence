@@ -52,7 +52,7 @@ type Response struct {
 
 // Provider is an LLM backend.
 type Provider interface {
-	// ID is "provider/model", for example "ollama/qwen3:4b", or "fake".
+	// ID is "provider/model", for example "ollama/qwen3:4b-instruct", or "fake".
 	ID() string
 	Complete(ctx context.Context, req Request) (Response, error)
 	// Stream calls onToken for each piece of text, then returns the full answer.
