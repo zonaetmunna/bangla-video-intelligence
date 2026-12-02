@@ -14,12 +14,18 @@ x-app-env: &app-env
   S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
   S3_BUCKET: ${S3_BUCKET:-bvi}
   S3_USE_SSL: "false"
+  # The browser cannot reach "minio:9000", so presigned and public URLs use the host port.
+  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-localhost:9000}
+  S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-http://localhost:9000/bvi}
   INFERENCE_URL: http://inference:8000
+  EMBED_MODEL: ${EMBED_MODEL:-fake-hash-64}
+  IMPORT_ALLOWED_HOSTS: ${IMPORT_ALLOWED_HOSTS:-archive.org}
   ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-local-only}
   LLM_PROVIDER: ${LLM_PROVIDER:-fake}
   LLM_BASE_URL: ${LLM_BASE_URL:-}
   LLM_MODEL: ${LLM_MODEL:-}
   LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_REPLAY_MODE: ${LLM_REPLAY_MODE:-off}
 
 services:
   postgres:
