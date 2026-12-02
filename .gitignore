@@ -27,8 +27,8 @@ models/
 *.safetensors
 *.pt
 *.gguf
-media/
-data/
+/media/
+/data/
 *.mp4
 # The tiny SAMPLE video for the static demo (96 KB) is the one exception.
 !web/public/demo/demo-sample/video.mp4
