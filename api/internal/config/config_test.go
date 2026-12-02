@@ -23,3 +23,20 @@ func TestLoadRejectsBadBool(t *testing.T) {
 	_, err := Load()
 	assert.Error(t, err)
 }
+
+func TestLoadNewSettings(t *testing.T) {
+	t.Setenv("IMPORT_ALLOWED_HOSTS", "archive.org, example.edu ,")
+	t.Setenv("S3_PUBLIC_ENDPOINT", "cdn.local:9000")
+	t.Setenv("S3_PUBLIC_BASE_URL", "")
+	t.Setenv("EMBED_MODEL", "")
+	cfg, err := Load()
+	require.NoError(t, err)
+	assert.Equal(t, []string{"archive.org", "example.edu"}, cfg.ImportAllowedHosts)
+	assert.Equal(t, "http://cdn.local:9000/bvi", cfg.S3PublicBaseURL)
+	assert.Equal(t, "fake-hash-64", cfg.EmbedModel)
+	assert.Equal(t, 10, cfg.AskPerHour)
+
+	t.Setenv("WORKER_CONCURRENCY", "0")
+	_, err = Load()
+	assert.Error(t, err)
+}

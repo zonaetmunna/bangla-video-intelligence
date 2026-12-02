@@ -7,9 +7,9 @@ package sqlc
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createVideo = `-- name: CreateVideo :one
@@ -19,13 +19,13 @@ RETURNING id, title, source_sha256, source_key, source_url, licence, attribution
 `
 
 type CreateVideoParams struct {
-	Title          string      `json:"title"`
-	SourceKey      string      `json:"source_key"`
-	SourceUrl      pgtype.Text `json:"source_url"`
-	Licence        string      `json:"licence"`
-	Attribution    pgtype.Text `json:"attribution"`
-	Visibility     string      `json:"visibility"`
-	IdempotencyKey pgtype.Text `json:"idempotency_key"`
+	Title          string  `json:"title"`
+	SourceKey      string  `json:"source_key"`
+	SourceUrl      *string `json:"source_url"`
+	Licence        string  `json:"licence"`
+	Attribution    *string `json:"attribution"`
+	Visibility     string  `json:"visibility"`
+	IdempotencyKey *string `json:"idempotency_key"`
 }
 
 func (q *Queries) CreateVideo(ctx context.Context, arg CreateVideoParams) (Video, error) {
@@ -88,7 +88,7 @@ const getVideoByIdempotencyKey = `-- name: GetVideoByIdempotencyKey :one
 SELECT id, title, source_sha256, source_key, source_url, licence, attribution, duration_s, language, manifest_key, status, visibility, idempotency_key, created_at FROM videos WHERE idempotency_key = $1
 `
 
-func (q *Queries) GetVideoByIdempotencyKey(ctx context.Context, idempotencyKey pgtype.Text) (Video, error) {
+func (q *Queries) GetVideoByIdempotencyKey(ctx context.Context, idempotencyKey *string) (Video, error) {
 	row := q.db.QueryRow(ctx, getVideoByIdempotencyKey, idempotencyKey)
 	var i Video
 	err := row.Scan(
@@ -110,20 +110,34 @@ func (q *Queries) GetVideoByIdempotencyKey(ctx context.Context, idempotencyKey p
 	return i, err
 }
 
-const listPublicVideos = `-- name: ListPublicVideos :many
-SELECT id, title, source_sha256, source_key, source_url, licence, attribution, duration_s, language, manifest_key, status, visibility, idempotency_key, created_at FROM videos
-WHERE visibility = 'public' AND created_at < $1
-ORDER BY created_at DESC
-LIMIT $2
+const latestJobID = `-- name: LatestJobID :one
+SELECT id FROM jobs WHERE video_id = $1 ORDER BY created_at DESC LIMIT 1
 `
 
-type ListPublicVideosParams struct {
-	CreatedAt pgtype.Timestamptz `json:"created_at"`
-	Limit     int32              `json:"limit"`
+func (q *Queries) LatestJobID(ctx context.Context, videoID uuid.UUID) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, latestJobID, videoID)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
-func (q *Queries) ListPublicVideos(ctx context.Context, arg ListPublicVideosParams) ([]Video, error) {
-	rows, err := q.db.Query(ctx, listPublicVideos, arg.CreatedAt, arg.Limit)
+const listVideos = `-- name: ListVideos :many
+SELECT id, title, source_sha256, source_key, source_url, licence, attribution, duration_s, language, manifest_key, status, visibility, idempotency_key, created_at FROM videos
+WHERE created_at < $1
+  AND ($2::boolean OR visibility = 'public')
+ORDER BY created_at DESC, id DESC
+LIMIT $3
+`
+
+type ListVideosParams struct {
+	Before     time.Time `json:"before"`
+	IncludeAll bool      `json:"include_all"`
+	Lim        int32     `json:"lim"`
+}
+
+// Cursor pagination on created_at. Only public videos unless include_all is true (admin).
+func (q *Queries) ListVideos(ctx context.Context, arg ListVideosParams) ([]Video, error) {
+	rows, err := q.db.Query(ctx, listVideos, arg.Before, arg.IncludeAll, arg.Lim)
 	if err != nil {
 		return nil, err
 	}
@@ -150,6 +164,81 @@ func (q *Queries) ListPublicVideos(ctx context.Context, arg ListPublicVideosPara
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const setVideoManifest = `-- name: SetVideoManifest :exec
+UPDATE videos SET manifest_key = $2 WHERE id = $1
+`
+
+type SetVideoManifestParams struct {
+	ID          uuid.UUID `json:"id"`
+	ManifestKey *string   `json:"manifest_key"`
+}
+
+func (q *Queries) SetVideoManifest(ctx context.Context, arg SetVideoManifestParams) error {
+	_, err := q.db.Exec(ctx, setVideoManifest, arg.ID, arg.ManifestKey)
+	return err
+}
+
+const setVideoSource = `-- name: SetVideoSource :exec
+UPDATE videos SET source_sha256 = $2, source_key = $3, duration_s = $4 WHERE id = $1
+`
+
+type SetVideoSourceParams struct {
+	ID           uuid.UUID `json:"id"`
+	SourceSha256 *string   `json:"source_sha256"`
+	SourceKey    string    `json:"source_key"`
+	DurationS    *float64  `json:"duration_s"`
+}
+
+func (q *Queries) SetVideoSource(ctx context.Context, arg SetVideoSourceParams) error {
+	_, err := q.db.Exec(ctx, setVideoSource,
+		arg.ID,
+		arg.SourceSha256,
+		arg.SourceKey,
+		arg.DurationS,
+	)
+	return err
+}
+
+const setVideoStatus = `-- name: SetVideoStatus :exec
+UPDATE videos SET status = $2 WHERE id = $1
+`
+
+type SetVideoStatusParams struct {
+	ID     uuid.UUID `json:"id"`
+	Status string    `json:"status"`
+}
+
+func (q *Queries) SetVideoStatus(ctx context.Context, arg SetVideoStatusParams) error {
+	_, err := q.db.Exec(ctx, setVideoStatus, arg.ID, arg.Status)
+	return err
+}
+
+const subtitleLangs = `-- name: SubtitleLangs :many
+SELECT language FROM transcripts
+WHERE video_id = $1 AND is_current AND vtt_key IS NOT NULL
+ORDER BY language
+`
+
+func (q *Queries) SubtitleLangs(ctx context.Context, videoID uuid.UUID) ([]string, error) {
+	rows, err := q.db.Query(ctx, subtitleLangs, videoID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var language string
+		if err := rows.Scan(&language); err != nil {
+			return nil, err
+		}
+		items = append(items, language)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

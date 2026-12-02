@@ -9,12 +9,19 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/hibiken/asynq"
 
+	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/app"
 	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/config"
 	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/db"
 	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/httpapi"
+	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/inference"
+	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/queue"
+	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/rag"
+	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/search"
+	"github.com/zonaetmunna/bangla-video-intelligence/api/internal/store"
 )
 
 func main() {
@@ -30,6 +37,9 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	if cfg.AdminToken == "" {
+		logger.Warn("ADMIN_TOKEN is empty: admin endpoints (upload, process, jobs) are turned off")
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -41,22 +51,43 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 	defer pool.Close()
+	repo := store.NewPostgres(pool)
 
-	queue := asynq.NewClient(asynq.RedisClientOpt{Addr: cfg.RedisAddr})
-	defer queue.Close()
+	objects, storagePing, err := app.Storage(cfg)
+	if err != nil {
+		return err
+	}
+	provider, err := app.LLM(cfg)
+	if err != nil {
+		return err
+	}
+	embedder := app.Embedder(cfg, inference.New(cfg.InferenceURL))
+
+	client := asynq.NewClient(asynq.RedisClientOpt{Addr: cfg.RedisAddr})
+	defer client.Close()
 
 	handler := httpapi.NewRouter(httpapi.Deps{
 		Logger: logger,
 		Checks: map[string]httpapi.Checker{
 			"postgres": pool.Ping,
-			"redis":    func(context.Context) error { return queue.Ping() },
+			"redis":    func(context.Context) error { return client.Ping() },
+			"storage":  storagePing,
 		},
+		Repo:         repo,
+		Store:        objects,
+		Queue:        queue.Enqueuer{Client: client},
+		Search:       &search.Service{Repo: repo, Embedder: embedder, Logger: logger},
+		Asker:        &rag.Asker{Repo: repo, Embedder: embedder, LLM: provider, CacheTTL: 24 * time.Hour},
+		AdminToken:   cfg.AdminToken,
+		AllowedHosts: cfg.ImportAllowedHosts,
+		AskLimit:     httpapi.NewRateLimiter(cfg.AskPerHour, time.Hour),
+		EmbedModel:   embedder.Model(),
 	})
-	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: handler}
+	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 
 	errc := make(chan error, 1)
 	go func() {
-		logger.Info("api listening", "addr", cfg.HTTPAddr)
+		logger.Info("api listening", "addr", cfg.HTTPAddr, "llm", provider.ID(), "embed", embedder.Model())
 		errc <- srv.ListenAndServe()
 	}()
 

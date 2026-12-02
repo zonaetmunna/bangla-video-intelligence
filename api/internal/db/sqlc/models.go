@@ -5,143 +5,157 @@
 package sqlc
 
 import (
+	"time"
+
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
-	pgvector_go "github.com/pgvector/pgvector-go"
+	pgvector "github.com/pgvector/pgvector-go"
 )
 
 type Artifact struct {
-	StepKey   string             `json:"step_key"`
-	ObjectKey string             `json:"object_key"`
-	Bytes     pgtype.Int8        `json:"bytes"`
-	Meta      []byte             `json:"meta"`
-	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	StepKey   string    `json:"step_key"`
+	ObjectKey string    `json:"object_key"`
+	Bytes     *int64    `json:"bytes"`
+	Meta      []byte    `json:"meta"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type Chapter struct {
-	ID                int64          `json:"id"`
-	VideoID           uuid.UUID      `json:"video_id"`
-	TranscriptVersion int32          `json:"transcript_version"`
-	Idx               int32          `json:"idx"`
-	StartS            pgtype.Numeric `json:"start_s"`
-	EndS              pgtype.Numeric `json:"end_s"`
-	TitleBn           string         `json:"title_bn"`
-	TitleEn           pgtype.Text    `json:"title_en"`
-	Summary           pgtype.Text    `json:"summary"`
+	ID                int64     `json:"id"`
+	VideoID           uuid.UUID `json:"video_id"`
+	TranscriptVersion int32     `json:"transcript_version"`
+	Idx               int32     `json:"idx"`
+	StartS            float64   `json:"start_s"`
+	EndS              float64   `json:"end_s"`
+	TitleBn           string    `json:"title_bn"`
+	TitleEn           *string   `json:"title_en"`
+	Summary           *string   `json:"summary"`
+	Model             *string   `json:"model"`
 }
 
 type CostLedger struct {
-	ID        int64              `json:"id"`
-	JobID     pgtype.UUID        `json:"job_id"`
-	Kind      string             `json:"kind"`
-	Provider  string             `json:"provider"`
-	Quantity  pgtype.Numeric     `json:"quantity"`
-	Usd       pgtype.Numeric     `json:"usd"`
-	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	ID        int64      `json:"id"`
+	JobID     *uuid.UUID `json:"job_id"`
+	Kind      string     `json:"kind"`
+	Provider  string     `json:"provider"`
+	Quantity  float64    `json:"quantity"`
+	Usd       float64    `json:"usd"`
+	CreatedAt time.Time  `json:"created_at"`
 }
 
 type Job struct {
-	ID         uuid.UUID          `json:"id"`
-	VideoID    uuid.UUID          `json:"video_id"`
-	Pipeline   string             `json:"pipeline"`
-	Config     []byte             `json:"config"`
-	State      string             `json:"state"`
-	EstCostUsd pgtype.Numeric     `json:"est_cost_usd"`
-	Error      pgtype.Text        `json:"error"`
-	CreatedAt  pgtype.Timestamptz `json:"created_at"`
-	FinishedAt pgtype.Timestamptz `json:"finished_at"`
+	ID         uuid.UUID  `json:"id"`
+	VideoID    uuid.UUID  `json:"video_id"`
+	Pipeline   string     `json:"pipeline"`
+	Config     []byte     `json:"config"`
+	State      string     `json:"state"`
+	EstCostUsd float64    `json:"est_cost_usd"`
+	Error      *string    `json:"error"`
+	CreatedAt  time.Time  `json:"created_at"`
+	FinishedAt *time.Time `json:"finished_at"`
 }
 
 type JobStep struct {
-	JobID      uuid.UUID          `json:"job_id"`
-	Step       string             `json:"step"`
-	StepKey    string             `json:"step_key"`
-	State      string             `json:"state"`
-	Attempts   int32              `json:"attempts"`
-	StartedAt  pgtype.Timestamptz `json:"started_at"`
-	FinishedAt pgtype.Timestamptz `json:"finished_at"`
-	Error      pgtype.Text        `json:"error"`
+	JobID      uuid.UUID  `json:"job_id"`
+	Step       string     `json:"step"`
+	StepKey    string     `json:"step_key"`
+	State      string     `json:"state"`
+	Attempts   int32      `json:"attempts"`
+	StartedAt  *time.Time `json:"started_at"`
+	FinishedAt *time.Time `json:"finished_at"`
+	Error      *string    `json:"error"`
+	Seq        int32      `json:"seq"`
 }
 
 type QaLog struct {
-	ID        int64              `json:"id"`
-	VideoID   uuid.UUID          `json:"video_id"`
-	Question  string             `json:"question"`
-	Answer    pgtype.Text        `json:"answer"`
-	Citations []byte             `json:"citations"`
-	NotFound  bool               `json:"not_found"`
-	Model     pgtype.Text        `json:"model"`
-	LatencyMs pgtype.Int4        `json:"latency_ms"`
-	TokensIn  pgtype.Int4        `json:"tokens_in"`
-	TokensOut pgtype.Int4        `json:"tokens_out"`
-	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	ID        int64     `json:"id"`
+	VideoID   uuid.UUID `json:"video_id"`
+	Question  string    `json:"question"`
+	Answer    *string   `json:"answer"`
+	Citations []byte    `json:"citations"`
+	NotFound  bool      `json:"not_found"`
+	Model     *string   `json:"model"`
+	LatencyMs *int32    `json:"latency_ms"`
+	TokensIn  *int32    `json:"tokens_in"`
+	TokensOut *int32    `json:"tokens_out"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type Quiz struct {
-	ID           int64          `json:"id"`
-	VideoID      uuid.UUID      `json:"video_id"`
-	ChapterID    pgtype.Int8    `json:"chapter_id"`
-	Question     string         `json:"question"`
-	Lang         string         `json:"lang"`
-	Options      []byte         `json:"options"`
-	AnswerIdx    int32          `json:"answer_idx"`
-	Explanation  pgtype.Text    `json:"explanation"`
-	SourceStartS pgtype.Numeric `json:"source_start_s"`
-	SourceEndS   pgtype.Numeric `json:"source_end_s"`
-	Model        string         `json:"model"`
+	ID                int64     `json:"id"`
+	VideoID           uuid.UUID `json:"video_id"`
+	ChapterID         *int64    `json:"chapter_id"`
+	Question          string    `json:"question"`
+	Lang              string    `json:"lang"`
+	Options           []byte    `json:"options"`
+	AnswerIdx         int32     `json:"answer_idx"`
+	Explanation       *string   `json:"explanation"`
+	SourceStartS      float64   `json:"source_start_s"`
+	SourceEndS        float64   `json:"source_end_s"`
+	Model             string    `json:"model"`
+	Qid               string    `json:"qid"`
+	ChapterIdx        *int32    `json:"chapter_idx"`
+	TranscriptVersion int32     `json:"transcript_version"`
 }
 
 type Segment struct {
-	ID           int64          `json:"id"`
-	TranscriptID uuid.UUID      `json:"transcript_id"`
-	Idx          int32          `json:"idx"`
-	StartS       pgtype.Numeric `json:"start_s"`
-	EndS         pgtype.Numeric `json:"end_s"`
-	Text         string         `json:"text"`
-	TextNorm     string         `json:"text_norm"`
-	Lang         string         `json:"lang"`
-	Confidence   pgtype.Float4  `json:"confidence"`
-	Words        []byte         `json:"words"`
-	AvgLogprob   pgtype.Float4  `json:"avg_logprob"`
-	Tsv          interface{}    `json:"tsv"`
+	ID           int64       `json:"id"`
+	TranscriptID uuid.UUID   `json:"transcript_id"`
+	Idx          int32       `json:"idx"`
+	StartS       float64     `json:"start_s"`
+	EndS         float64     `json:"end_s"`
+	Text         string      `json:"text"`
+	TextNorm     string      `json:"text_norm"`
+	Lang         string      `json:"lang"`
+	Confidence   *float32    `json:"confidence"`
+	Words        []byte      `json:"words"`
+	AvgLogprob   *float32    `json:"avg_logprob"`
+	Tsv          interface{} `json:"tsv"`
 }
 
 type Transcript struct {
-	ID        uuid.UUID   `json:"id"`
-	VideoID   uuid.UUID   `json:"video_id"`
-	Version   int32       `json:"version"`
-	Language  string      `json:"language"`
-	AsrModel  pgtype.Text `json:"asr_model"`
-	Source    string      `json:"source"`
-	IsCurrent bool        `json:"is_current"`
-	VttKey    pgtype.Text `json:"vtt_key"`
+	ID        uuid.UUID `json:"id"`
+	VideoID   uuid.UUID `json:"video_id"`
+	Version   int32     `json:"version"`
+	Language  string    `json:"language"`
+	AsrModel  *string   `json:"asr_model"`
+	Source    string    `json:"source"`
+	IsCurrent bool      `json:"is_current"`
+	VttKey    *string   `json:"vtt_key"`
+	DurationS float64   `json:"duration_s"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type TranscriptChunk struct {
-	ID           int64               `json:"id"`
-	TranscriptID uuid.UUID           `json:"transcript_id"`
-	VideoID      uuid.UUID           `json:"video_id"`
-	StartS       pgtype.Numeric      `json:"start_s"`
-	EndS         pgtype.Numeric      `json:"end_s"`
-	Text         string              `json:"text"`
-	Embedding    *pgvector_go.Vector `json:"embedding"`
-	EmbedModel   string              `json:"embed_model"`
-	Tsv          interface{}         `json:"tsv"`
+	ID           int64            `json:"id"`
+	TranscriptID uuid.UUID        `json:"transcript_id"`
+	VideoID      uuid.UUID        `json:"video_id"`
+	StartS       float64          `json:"start_s"`
+	EndS         float64          `json:"end_s"`
+	Text         string           `json:"text"`
+	Embedding    *pgvector.Vector `json:"embedding"`
+	EmbedModel   string           `json:"embed_model"`
+	ChunkIdx     int32            `json:"chunk_idx"`
+	TextNorm     string           `json:"text_norm"`
+	Lang         string           `json:"lang"`
+	SegStartIdx  int32            `json:"seg_start_idx"`
+	SegEndIdx    int32            `json:"seg_end_idx"`
+	EmbedDim     int32            `json:"embed_dim"`
+	Tsv          interface{}      `json:"tsv"`
 }
 
 type Video struct {
-	ID             uuid.UUID          `json:"id"`
-	Title          string             `json:"title"`
-	SourceSha256   pgtype.Text        `json:"source_sha256"`
-	SourceKey      string             `json:"source_key"`
-	SourceUrl      pgtype.Text        `json:"source_url"`
-	Licence        string             `json:"licence"`
-	Attribution    pgtype.Text        `json:"attribution"`
-	DurationS      pgtype.Numeric     `json:"duration_s"`
-	Language       string             `json:"language"`
-	ManifestKey    pgtype.Text        `json:"manifest_key"`
-	Status         string             `json:"status"`
-	Visibility     string             `json:"visibility"`
-	IdempotencyKey pgtype.Text        `json:"idempotency_key"`
-	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	ID             uuid.UUID `json:"id"`
+	Title          string    `json:"title"`
+	SourceSha256   *string   `json:"source_sha256"`
+	SourceKey      string    `json:"source_key"`
+	SourceUrl      *string   `json:"source_url"`
+	Licence        string    `json:"licence"`
+	Attribution    *string   `json:"attribution"`
+	DurationS      *float64  `json:"duration_s"`
+	Language       string    `json:"language"`
+	ManifestKey    *string   `json:"manifest_key"`
+	Status         string    `json:"status"`
+	Visibility     string    `json:"visibility"`
+	IdempotencyKey *string   `json:"idempotency_key"`
+	CreatedAt      time.Time `json:"created_at"`
 }

@@ -7,11 +7,33 @@ package sqlc
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
-	pgvector_go "github.com/pgvector/pgvector-go"
 )
+
+const activeJobForVideo = `-- name: ActiveJobForVideo :one
+SELECT id, video_id, pipeline, config, state, est_cost_usd, error, created_at, finished_at FROM jobs
+WHERE video_id = $1 AND state IN ('queued', 'running', 'retry_scheduled')
+ORDER BY created_at DESC LIMIT 1
+`
+
+func (q *Queries) ActiveJobForVideo(ctx context.Context, videoID uuid.UUID) (Job, error) {
+	row := q.db.QueryRow(ctx, activeJobForVideo, videoID)
+	var i Job
+	err := row.Scan(
+		&i.ID,
+		&i.VideoID,
+		&i.Pipeline,
+		&i.Config,
+		&i.State,
+		&i.EstCostUsd,
+		&i.Error,
+		&i.CreatedAt,
+		&i.FinishedAt,
+	)
+	return i, err
+}
 
 const createJob = `-- name: CreateJob :one
 INSERT INTO jobs (video_id, pipeline, config)
@@ -42,6 +64,38 @@ func (q *Queries) CreateJob(ctx context.Context, arg CreateJobParams) (Job, erro
 	return i, err
 }
 
+const createJobStep = `-- name: CreateJobStep :exec
+INSERT INTO job_steps (job_id, step, step_key, seq) VALUES ($1, $2, '', $3)
+`
+
+type CreateJobStepParams struct {
+	JobID uuid.UUID `json:"job_id"`
+	Step  string    `json:"step"`
+	Seq   int32     `json:"seq"`
+}
+
+func (q *Queries) CreateJobStep(ctx context.Context, arg CreateJobStepParams) error {
+	_, err := q.db.Exec(ctx, createJobStep, arg.JobID, arg.Step, arg.Seq)
+	return err
+}
+
+const getArtifact = `-- name: GetArtifact :one
+SELECT step_key, object_key, bytes, meta, created_at FROM artifacts WHERE step_key = $1
+`
+
+func (q *Queries) GetArtifact(ctx context.Context, stepKey string) (Artifact, error) {
+	row := q.db.QueryRow(ctx, getArtifact, stepKey)
+	var i Artifact
+	err := row.Scan(
+		&i.StepKey,
+		&i.ObjectKey,
+		&i.Bytes,
+		&i.Meta,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getJob = `-- name: GetJob :one
 SELECT id, video_id, pipeline, config, state, est_cost_usd, error, created_at, finished_at FROM jobs WHERE id = $1
 `
@@ -63,8 +117,29 @@ func (q *Queries) GetJob(ctx context.Context, id uuid.UUID) (Job, error) {
 	return i, err
 }
 
+const insertCost = `-- name: InsertCost :exec
+INSERT INTO cost_ledger (job_id, kind, provider, quantity, usd) VALUES ($1, $2, $3, $4, 0)
+`
+
+type InsertCostParams struct {
+	JobID    *uuid.UUID `json:"job_id"`
+	Kind     string     `json:"kind"`
+	Provider string     `json:"provider"`
+	Quantity float64    `json:"quantity"`
+}
+
+func (q *Queries) InsertCost(ctx context.Context, arg InsertCostParams) error {
+	_, err := q.db.Exec(ctx, insertCost,
+		arg.JobID,
+		arg.Kind,
+		arg.Provider,
+		arg.Quantity,
+	)
+	return err
+}
+
 const listJobSteps = `-- name: ListJobSteps :many
-SELECT job_id, step, step_key, state, attempts, started_at, finished_at, error FROM job_steps WHERE job_id = $1 ORDER BY started_at NULLS LAST
+SELECT job_id, step, step_key, state, attempts, started_at, finished_at, error, seq FROM job_steps WHERE job_id = $1 ORDER BY seq
 `
 
 func (q *Queries) ListJobSteps(ctx context.Context, jobID uuid.UUID) ([]JobStep, error) {
@@ -85,6 +160,7 @@ func (q *Queries) ListJobSteps(ctx context.Context, jobID uuid.UUID) ([]JobStep,
 			&i.StartedAt,
 			&i.FinishedAt,
 			&i.Error,
+			&i.Seq,
 		); err != nil {
 			return nil, err
 		}
@@ -96,73 +172,96 @@ func (q *Queries) ListJobSteps(ctx context.Context, jobID uuid.UUID) ([]JobStep,
 	return items, nil
 }
 
-const similarChunks = `-- name: SimilarChunks :many
-SELECT id, video_id, start_s, end_s, text, (embedding <=> $2)::float8 AS distance
-FROM transcript_chunks
-WHERE video_id = $1 AND embedding IS NOT NULL
-ORDER BY embedding <=> $2
-LIMIT $3
+const putArtifact = `-- name: PutArtifact :exec
+INSERT INTO artifacts (step_key, object_key, bytes, meta)
+VALUES ($1, $2, $3, $4)
+ON CONFLICT (step_key) DO NOTHING
 `
 
-type SimilarChunksParams struct {
-	VideoID   uuid.UUID           `json:"video_id"`
-	Embedding *pgvector_go.Vector `json:"embedding"`
-	Limit     int32               `json:"limit"`
+type PutArtifactParams struct {
+	StepKey   string `json:"step_key"`
+	ObjectKey string `json:"object_key"`
+	Bytes     *int64 `json:"bytes"`
+	Meta      []byte `json:"meta"`
 }
 
-type SimilarChunksRow struct {
-	ID       int64          `json:"id"`
-	VideoID  uuid.UUID      `json:"video_id"`
-	StartS   pgtype.Numeric `json:"start_s"`
-	EndS     pgtype.Numeric `json:"end_s"`
-	Text     string         `json:"text"`
-	Distance float64        `json:"distance"`
-}
-
-func (q *Queries) SimilarChunks(ctx context.Context, arg SimilarChunksParams) ([]SimilarChunksRow, error) {
-	rows, err := q.db.Query(ctx, similarChunks, arg.VideoID, arg.Embedding, arg.Limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []SimilarChunksRow{}
-	for rows.Next() {
-		var i SimilarChunksRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.VideoID,
-			&i.StartS,
-			&i.EndS,
-			&i.Text,
-			&i.Distance,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const updateJobState = `-- name: UpdateJobState :exec
-UPDATE jobs SET state = $2, error = $3, finished_at = $4 WHERE id = $1
-`
-
-type UpdateJobStateParams struct {
-	ID         uuid.UUID          `json:"id"`
-	State      string             `json:"state"`
-	Error      pgtype.Text        `json:"error"`
-	FinishedAt pgtype.Timestamptz `json:"finished_at"`
-}
-
-func (q *Queries) UpdateJobState(ctx context.Context, arg UpdateJobStateParams) error {
-	_, err := q.db.Exec(ctx, updateJobState,
-		arg.ID,
-		arg.State,
-		arg.Error,
-		arg.FinishedAt,
+func (q *Queries) PutArtifact(ctx context.Context, arg PutArtifactParams) error {
+	_, err := q.db.Exec(ctx, putArtifact,
+		arg.StepKey,
+		arg.ObjectKey,
+		arg.Bytes,
+		arg.Meta,
 	)
 	return err
+}
+
+const setJobState = `-- name: SetJobState :execrows
+UPDATE jobs
+SET state = $1, error = $2, finished_at = $3
+WHERE id = $4 AND state = $5
+`
+
+type SetJobStateParams struct {
+	ToState    string     `json:"to_state"`
+	Error      *string    `json:"error"`
+	FinishedAt *time.Time `json:"finished_at"`
+	ID         uuid.UUID  `json:"id"`
+	FromState  string     `json:"from_state"`
+}
+
+// Compare-and-set: only changes the row if it is still in from_state.
+func (q *Queries) SetJobState(ctx context.Context, arg SetJobStateParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setJobState,
+		arg.ToState,
+		arg.Error,
+		arg.FinishedAt,
+		arg.ID,
+		arg.FromState,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const setJobStep = `-- name: SetJobStep :execrows
+UPDATE job_steps
+SET state = $1,
+    step_key = $2,
+    attempts = $3,
+    started_at = $4,
+    finished_at = $5,
+    error = $6
+WHERE job_id = $7 AND step = $8 AND state = $9
+`
+
+type SetJobStepParams struct {
+	ToState    string     `json:"to_state"`
+	StepKey    string     `json:"step_key"`
+	Attempts   int32      `json:"attempts"`
+	StartedAt  *time.Time `json:"started_at"`
+	FinishedAt *time.Time `json:"finished_at"`
+	Error      *string    `json:"error"`
+	JobID      uuid.UUID  `json:"job_id"`
+	Step       string     `json:"step"`
+	FromState  string     `json:"from_state"`
+}
+
+// Compare-and-set on the step state.
+func (q *Queries) SetJobStep(ctx context.Context, arg SetJobStepParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setJobStep,
+		arg.ToState,
+		arg.StepKey,
+		arg.Attempts,
+		arg.StartedAt,
+		arg.FinishedAt,
+		arg.Error,
+		arg.JobID,
+		arg.Step,
+		arg.FromState,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
