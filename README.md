@@ -4,6 +4,8 @@
 > "ask the lecture" with timestamp citations, and quizzes. Plus the first public **Bangla lecture**
 > ASR + RAG evaluation.
 
+**Live demo (static, one sample lecture):** https://zonaetmunna.github.io/bangla-video-intelligence/
+
 **Status (December 2026):** the whole pipeline runs end to end on fake models, and every part has
 unit tests. **No real benchmark has been run yet**, so there are no WER numbers in this README. Read
 [Limitations](#limitations) before you trust anything here.
