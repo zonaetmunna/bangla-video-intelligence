@@ -1,0 +1,43 @@
+# ASR test sets (docs/DESIGN.md section 6.1).
+# We only download and score at run time. We never re-host audio.
+# Load with: python -m evals asr run --dataset <name>
+# Local sets do not need an entry: use --dataset lecture:<dir> or cv-local:<dir>.
+#
+# 'kind: hf' entries need the optional 'datasets' package (requirements-bench.txt).
+# Run them on Kaggle (notebooks/asr_benchmark.ipynb), not in tests.
+
+datasets:
+  fleurs-bn:
+    kind: hf
+    hf_id: google/fleurs
+    config: bn_in
+    split: test
+    # google/fleurs uses a loading script. datasets >= 4 does not run scripts, so we
+    # read the Hub's auto-converted Parquet branch. [unverified: check that the
+    # branch exists for bn_in before the first run; else use datasets<4 with
+    # trust_remote_code: true and no revision]
+    revision: refs/convert/parquet
+    text_field: raw_transcription   # we normalise ourselves; 'transcription' is pre-normalised
+    id_field: id
+    licence: CC-BY-4.0 [unverified, widely reported]
+    notes: Read Wikipedia sentences. Speakers are Indian Bengali.
+
+  cv-bn-hf:
+    kind: hf
+    # Mozilla removed Common Voice from the Hugging Face Hub in 2025 [unverified].
+    # Prefer a local copy: --dataset cv-local:<dir> (test.tsv + clips/).
+    # Set hf_id to a mirror you trust if you have one.
+    hf_id: mozilla-foundation/common_voice_17_0
+    config: bn
+    split: test
+    text_field: sentence
+    id_field: path
+    licence: CC0 [unverified for current release]
+    notes: In-domain for mozilla-ai/whisper-large-v3-turbo-bn (trained on CV train). Say this in the report.
+
+  bvi-lecture:
+    kind: local
+    # Our own hand-checked lecture set. Use --dataset lecture:asr/lecture/data
+    # Format: see evals/README.md ("Lecture test set format").
+    path: asr/lecture/data
+    licence: same as each video; our transcripts CC-BY-4.0

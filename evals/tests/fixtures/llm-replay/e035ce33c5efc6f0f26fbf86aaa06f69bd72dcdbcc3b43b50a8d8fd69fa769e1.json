@@ -1,0 +1,22 @@
+{
+  "key": "e035ce33c5efc6f0f26fbf86aaa06f69bd72dcdbcc3b43b50a8d8fd69fa769e1",
+  "provider": "groq",
+  "model": "llama-3.3-70b-versatile",
+  "prompt_version": "faithfulness-v1",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You check whether an answer is supported by source text from a lecture transcript. The text may be Bangla, English or both. Split the answer into short factual claims. For each claim decide if the source text supports it. A claim that adds facts not in the source is not supported. Reply with JSON only, no prose, in this shape: {\"claims\": [{\"claim\": \"...\", \"supported\": true, \"reason\": \"...\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "Question:\nWhat does a loop do?\n\nAnswer:\nA loop repeats code [1].\n\nSource text:\n[1] a for loop repeats code\n\nReturn the JSON now."
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": "{\"claims\": [{\"claim\": \"A loop repeats code.\", \"supported\": true, \"reason\": \"The source says a for loop repeats code.\"}]}",
+  "created_at": "2026-12-02T00:00:00+00:00",
+  "note": "Hand-written test fixture, not a real model answer."
+}

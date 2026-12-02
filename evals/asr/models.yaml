@@ -1,0 +1,35 @@
+# ASR models for the benchmark (docs/DESIGN.md section 6.2).
+# Pin every model by Hugging Face commit hash before publishing numbers.
+# Same decoding for all Whisper models: beam 5, temperature 0, no previous-text conditioning.
+
+models:
+  fake:
+    backend: fake
+    notes: Contract fake (docs/CONTRACTS.md section 6). No download. Used by tests.
+
+  whisper-large-v3-turbo:
+    backend: faster-whisper
+    model: openai/whisper-large-v3-turbo   # faster-whisper also accepts "large-v3-turbo"
+    revision: TODO-pin-hf-commit
+    licence: MIT [unverified]
+
+  whisper-large-v3-turbo-bn:
+    backend: faster-whisper
+    # Convert first: ct2-transformers-converter --model mozilla-ai/whisper-large-v3-turbo-bn
+    #   --output_dir models/whisper-large-v3-turbo-bn-ct2 --quantization float16
+    model: models/whisper-large-v3-turbo-bn-ct2
+    revision: TODO-pin-hf-commit
+    licence: "[unverified: check the model card]"
+    notes: Trained on Common Voice 21 bn train, so CV test is in-domain.
+
+  whisper-small:
+    backend: faster-whisper
+    model: small
+    revision: TODO-pin-hf-commit
+    notes: CPU-only self-host story.
+
+  inference-service:
+    backend: http
+    # Any model the inference service accepts (POST /asr). Change 'model'.
+    url: http://localhost:8000
+    model: fake

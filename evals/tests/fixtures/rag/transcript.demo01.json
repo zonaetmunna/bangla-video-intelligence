@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "video_id": "demo01",
+  "language": "bn",
+  "version": 1,
+  "source": "human_edit",
+  "asr_model": null,
+  "duration_s": 220.0,
+  "segments": [
+    {"idx": 0, "start_s": 10.0, "end_s": 15.0, "text": "বল ভরবেগের পরিবর্তনের হারের", "lang": "bn", "confidence": null},
+    {"idx": 1, "start_s": 15.0, "end_s": 20.0, "text": "সমানুপাতিক।", "lang": "bn", "confidence": null},
+    {"idx": 2, "start_s": 50.0, "end_s": 60.0, "text": "a for loop repeats code", "lang": "en", "confidence": null},
+    {"idx": 3, "start_s": 200.0, "end_s": 210.0, "text": "loops are everywhere", "lang": "en", "confidence": null}
+  ]
+}

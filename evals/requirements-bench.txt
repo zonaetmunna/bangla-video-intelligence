@@ -1,0 +1,5 @@
+# OPTIONAL: what the full ASR benchmark needs on top of requirements.txt.
+# Used by notebooks/asr_benchmark.ipynb on Kaggle. Tests never need this file.
+# 'datasets' streams FLEURS from the Hugging Face Hub (it downloads data).
+# Pinned below 4: datasets 4 decodes audio with torchcodec, which Kaggle may not have.
+datasets>=3.0,<4

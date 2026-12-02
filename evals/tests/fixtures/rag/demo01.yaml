@@ -1,0 +1,33 @@
+# Tiny golden set for tests. Times are made up.
+- id: demo01-q01
+  lang: bn
+  type: factual
+  question: "নিউটনের দ্বিতীয় সূত্রে বল কীসের সমানুপাতিক?"
+  answer: "ভরবেগের পরিবর্তনের হারের"
+  must_include: ["ভরবেগ"]
+  gold_spans:
+    - { start_s: 10.0, end_s: 20.0 }
+- id: demo01-q02
+  lang: en
+  type: cross-lingual
+  question: "What is a for loop used for?"
+  answer: "To repeat a block of code."
+  must_include: ["loop"]
+  gold_spans:
+    - { start_s: 40.0, end_s: 50.0 }
+    - { start_s: 90.0, end_s: 95.0 }
+- id: demo01-q03
+  lang: bn
+  type: why
+  question: "আকাশ নীল কেন?"
+  answer: "আলোর বিচ্ছুরণের কারণে"
+  gold_spans:
+    - { start_s: 100.0, end_s: 110.0 }
+- id: demo01-q04
+  lang: bn
+  type: unanswerable
+  question: "বক্তার প্রিয় খাবার কী?"
+- id: demo01-q05
+  lang: en
+  type: unanswerable
+  question: "Who won the 2030 world cup?"
