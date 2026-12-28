@@ -110,12 +110,16 @@ docs/                 design, contracts, zero-cost plan, benchmark plan
 
 ## Quick start
 
-Needs: Go 1.27+, Python 3.12+ (tested on 3.14), Node 24+ with pnpm. Docker only for the full stack.
-ffmpeg is optional (without it, HLS packaging is skipped and those tests skip).
+Needs: Go 1.27+ (`api/go.mod`), Python 3.12+ (tested on 3.14), Node 24+ with pnpm 12
+(`web/package.json` `packageManager`). Docker only for the full stack. ffmpeg is optional (without it,
+HLS packaging is skipped and those tests skip). Step by step with troubleshooting:
+[`docs/how-to-run.md`](docs/how-to-run.md).
 
 ### 1. Install
 
 ```bash
+git clone https://github.com/zonaetmunna/bangla-video-intelligence.git
+cd bangla-video-intelligence
 cp .env.example .env
 python3 -m venv services/inference/.venv
 (cd services/inference && .venv/bin/pip install -r requirements.txt -r ../../contracts/requirements.txt)
@@ -158,6 +162,52 @@ docker compose --profile inference up -d --build     # + Python inference (CPU)
 ```
 
 The laptop this was built on has 14 GB RAM. Start only what you need.
+
+## Environment variables
+
+Two files. Every value in them is a safe local default, so `cp .env.example .env` is enough for tests
+and the fake pipeline. Free LLM keys go in `.env` only.
+
+Docker Compose reads the root `.env` by itself. The Go and Python programs do not load `.env` files:
+when you run them without Docker, export the values first (`set -a; . ./.env; set +a`). Every
+variable has a default in code, so the fake pipeline also runs without this.
+
+**Root `.env`** (Go API and worker, Docker Compose, web build):
+
+| Name | Required | What it is | Example (fake) |
+|---|---|---|---|
+| `COMPOSE_PROFILES` | no | Extra compose profiles: `app`, `inference`, `tools` | empty |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | for Docker | Postgres container login | `bvi` |
+| `DATABASE_URL` | no (local default) | Postgres + pgvector URL | `postgres://bvi:bvi@localhost:5432/bvi?sslmode=disable` |
+| `TEST_DATABASE_URL` | no | Postgres for Go integration tests | empty = default above |
+| `REDIS_ADDR` | no (local default) | Redis for the Asynq job queue | `localhost:6379` |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_USE_SSL` | no (local default) | MinIO / S3 storage for HLS and VTT | `localhost:9000`, `minioadmin`, `minioadmin`, `bvi`, `false` |
+| `S3_PUBLIC_ENDPOINT`, `S3_PUBLIC_BASE_URL` | no (local default) | Host and URL the browser uses for files | `localhost:9000`, `http://localhost:9000/bvi` |
+| `STORAGE_DIR` | no | Store files on disk instead of MinIO | empty |
+| `HTTP_ADDR` | no | API listen address | `:8080` |
+| `ADMIN_TOKEN` | for admin routes | Bearer token for create/process/jobs routes; empty turns them off | `change-me-local-only` |
+| `INFERENCE_URL` | no (local default) | Python inference service | `http://localhost:8000` |
+| `IMPORT_ALLOWED_HOSTS` | no | Hosts allowed for `source_url` imports | `archive.org` |
+| `ASK_RATE_PER_HOUR` | no | Ask requests per client per hour | `10` |
+| `SHUTDOWN_TIMEOUT` | no | Graceful stop time | `10s` |
+| `WORKER_CONCURRENCY` | no | Jobs at once | `2` |
+| `WORK_DIR` | no | Temp folder | empty = system temp |
+| `EMBED_MODEL` | no | `fake-hash-64`, `BAAI/bge-m3`, `intfloat/multilingual-e5-small` | `fake-hash-64` |
+| `LLM_PROVIDER` | no | `fake`, `ollama`, `gemini`, `github`, `groq`, `openai_compatible` | `fake` |
+| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | for a real LLM | Provider URL, model and free-tier key (Google AI Studio, GitHub, Groq) | empty |
+| `LLM_REPLAY_MODE`, `LLM_REPLAY_DIR` | no | Replay cache: `off`, `replay`, `auto`, `record` | `off`, `testdata/llm-replay` |
+| `MODELS_DIR`, `ASR_DEVICE`, `ASR_COMPUTE_TYPE` | no | Inference settings (also used by compose) | `./models`, `cpu`, `int8` |
+| `NEXT_PUBLIC_API_URL` | no | Build arg in compose; the web code does not read it yet | `http://localhost:8080/api/v1` |
+| `NEXT_PUBLIC_ASK_ENDPOINT` | no | Live ask URL for the static demo (`{video_id}` is replaced) | empty |
+| `NEXT_BASE_PATH` | no | Sub-path, for GitHub Pages | `/bangla-video-intelligence` |
+| `NEXT_OUTPUT` | no | `export` (static) or `standalone` (Docker) | empty |
+| `BVI_DEMO_DIR` | no | Build-time folder for the demo bundle | empty = `web/public/demo` |
+
+**`services/inference/.env`** (Python inference service; all optional): `MODELS_DIR`,
+`ALLOW_MODEL_DOWNLOAD`, `ASR_DEVICE`, `ASR_COMPUTE_TYPE`, `ASR_CPU_THREADS`, `ASR_MAX_CONCURRENCY`,
+`ASR_MODELS`, `ASR_INDIC_MODELS`, `ASR_CHUNK_S`, `ASR_CHUNK_OVERLAP_S`, `EMBED_MODELS`,
+`MAX_UPLOAD_MB`, `AUDIO_URL_TIMEOUT_S`, `AUDIO_URL_ALLOWED_HOSTS`. Each one is explained in
+`services/inference/.env.example`.
 
 ## Zero-cost setup
 
